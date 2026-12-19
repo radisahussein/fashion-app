@@ -11,9 +11,10 @@ import type { ClothingItem } from "@/types"
 
 interface Props {
   availableItems: ClothingItem[]
+  today: string
 }
 
-export function LaundrySessionForm({ availableItems }: Props) {
+export function LaundrySessionForm({ availableItems, today }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [selectedItems, setSelectedItems] = useState<string[]>([])
@@ -36,8 +37,6 @@ export function LaundrySessionForm({ availableItems }: Props) {
       router.refresh()
     })
   }
-
-  const today = new Date().toISOString().split("T")[0]
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-5 pb-6">

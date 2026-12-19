@@ -4,7 +4,8 @@ import { BarChart2, ChevronRight, Star } from "lucide-react"
 import { getOutfitLogs } from "@/lib/db/outfit-logs"
 import { getClothingItems } from "@/lib/db/clothing"
 import { getLaundrySessions } from "@/lib/db/laundry"
-import { format, parseISO, subDays } from "date-fns"
+import { format, parseISO } from "date-fns"
+import { localDay } from "@/lib/dates"
 
 export default async function HomePage() {
   const [logs, allItems, laundrySessions] = await Promise.all([
@@ -14,7 +15,7 @@ export default async function HomePage() {
   ])
   const ongoingLaundry = laundrySessions.filter((s) => s.status === "ongoing")
 
-  const yesterday = subDays(new Date(), 1).toISOString().split("T")[0]
+  const yesterday = localDay(1)
   const yesterdayLog = logs.find((l) => l.worn_date === yesterday)
 
   // Suggest items worn least in last 14 days
@@ -26,7 +27,7 @@ export default async function HomePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Wardrobe</h1>
-          <p className="text-sm text-muted-foreground">{format(new Date(), "EEEE, MMMM d")}</p>
+          <p className="text-sm text-muted-foreground">{format(parseISO(localDay()), "EEEE, MMMM d")}</p>
         </div>
         <Link href="/statistics" className="flex items-center gap-1 text-sm text-muted-foreground">
           <BarChart2 size={18} strokeWidth={1.5} />

@@ -1,6 +1,7 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
+import { localDay } from "@/lib/dates"
 import type { ClothingItem, LaundrySession, LaundryItem, LaundryStatus } from "@/types"
 
 function normalizeSession(row: Record<string, unknown>): LaundrySession {
@@ -119,7 +120,7 @@ export async function updateReturnedItems(
 
   const { error } = await supabase
     .from("laundry_sessions")
-    .update({ status: newStatus, end_date: allReturned ? new Date().toISOString().split("T")[0] : null })
+    .update({ status: newStatus, end_date: allReturned ? localDay() : null })
     .eq("id", sessionId)
   if (error) throw error
 
