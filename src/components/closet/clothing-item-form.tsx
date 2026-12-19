@@ -2,13 +2,12 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import Image from "next/image"
-import { Camera, X } from "lucide-react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { PhotoPicker } from "@/components/ui/photo-picker"
 import { ColorPicker } from "./color-picker"
 import { clothingItemSchema, CATEGORIES, type ClothingItemFormValues } from "@/lib/schemas/clothing"
 import { createClothingItemAction, updateClothingItemAction } from "@/app/actions/clothing"
@@ -21,9 +20,8 @@ interface Props {
 export function ClothingItemForm({ item }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
-  const [photoPreview, setPhotoPreview] = useState<string | null>(item?.photo_url ?? null)
+  const [photo, setPhoto] = useState<File | null>() // undefined: photo unchanged
   const [serverError, setServerError] = useState<string | null>(null)
-  const photoRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
   const {
@@ -45,20 +43,11 @@ export function ClothingItemForm({ item }: Props) {
     },
   })
 
-  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    if (file.size > 5 * 1024 * 1024) {
-      setServerError("Photo must be under 5MB")
-      return
-    }
-    setPhotoPreview(URL.createObjectURL(file))
-    setServerError(null)
-  }
-
   function onSubmit() {
     if (!formRef.current) return
     const formData = new FormData(formRef.current)
+    if (photo) formData.set("photo", photo)
+    if (photo === null) formData.set("remove_photo", "true")
 
     startTransition(async () => {
       const result = item
@@ -80,39 +69,12 @@ export function ClothingItemForm({ item }: Props) {
       {/* Photo upload */}
       <div>
         <Label className="text-sm font-medium mb-2 block">Photo</Label>
-        <div
-          className="aspect-[3/4] max-w-[180px] rounded-2xl border-2 border-dashed border-border bg-muted flex items-center justify-center cursor-pointer relative overflow-hidden"
-          onClick={() => photoRef.current?.click()}
-        >
-          {photoPreview ? (
-            <>
-              <Image src={photoPreview} alt="Preview" fill className="object-cover" />
-              <button
-                type="button"
-                className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/50 text-white flex items-center justify-center"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setPhotoPreview(null)
-                  if (photoRef.current) photoRef.current.value = ""
-                }}
-              >
-                <X size={12} />
-              </button>
-            </>
-          ) : (
-            <div className="flex flex-col items-center gap-2 text-muted-foreground">
-              <Camera size={24} strokeWidth={1.5} />
-              <span className="text-xs">Add photo</span>
-            </div>
-          )}
-        </div>
-        <input
-          ref={photoRef}
-          name="photo"
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handlePhotoChange}
+        <PhotoPicker
+          initialUrl={item?.photo_url ?? null}
+          label="Add photo"
+          alt="Preview"
+          className="aspect-[3/4] max-w-[180px]"
+          onChange={setPhoto}
         />
       </div>
 

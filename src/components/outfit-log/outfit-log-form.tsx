@@ -2,13 +2,12 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import Image from "next/image"
-import { Camera, X } from "lucide-react"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { PhotoPicker } from "@/components/ui/photo-picker"
 import { ItemSelector } from "./item-selector"
 import { RatingStars } from "./rating-stars"
 import { outfitLogSchema, OCCASIONS, type OutfitLogFormValues } from "@/lib/schemas/outfit-log"
@@ -24,12 +23,11 @@ interface Props {
 export function OutfitLogForm({ closetItems, log, defaultDate }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
-  const [photoPreview, setPhotoPreview] = useState<string | null>(log?.photo_url ?? null)
+  const [photo, setPhoto] = useState<File | null>() // undefined: photo unchanged
   const [selectedItems, setSelectedItems] = useState<string[]>(
     log?.items?.map((i) => i.id) ?? []
   )
   const [serverError, setServerError] = useState<string | null>(null)
-  const photoRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
   const { register, control, handleSubmit, formState: { errors } } = useForm<OutfitLogFormValues>({
@@ -42,21 +40,12 @@ export function OutfitLogForm({ closetItems, log, defaultDate }: Props) {
     },
   })
 
-  function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    if (file.size > 10 * 1024 * 1024) {
-      setServerError("Photo must be under 10MB")
-      return
-    }
-    setPhotoPreview(URL.createObjectURL(file))
-    setServerError(null)
-  }
-
   function onSubmit() {
     if (!formRef.current) return
     const formData = new FormData(formRef.current)
     selectedItems.forEach((id) => formData.append("item_ids", id))
+    if (photo) formData.set("photo", photo)
+    if (photo === null) formData.set("remove_photo", "true")
 
     startTransition(async () => {
       const result = log
@@ -85,29 +74,13 @@ export function OutfitLogForm({ closetItems, log, defaultDate }: Props) {
       {/* Photo */}
       <div>
         <Label className="text-sm font-medium mb-2 block">Photo</Label>
-        <div
-          className="aspect-[4/3] max-w-[240px] rounded-2xl border-2 border-dashed border-border bg-muted flex items-center justify-center cursor-pointer relative overflow-hidden"
-          onClick={() => photoRef.current?.click()}
-        >
-          {photoPreview ? (
-            <>
-              <Image src={photoPreview} alt="Outfit preview" fill className="object-cover" />
-              <button
-                type="button"
-                className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/50 text-white flex items-center justify-center"
-                onClick={(e) => { e.stopPropagation(); setPhotoPreview(null); if (photoRef.current) photoRef.current.value = "" }}
-              >
-                <X size={12} />
-              </button>
-            </>
-          ) : (
-            <div className="flex flex-col items-center gap-2 text-muted-foreground">
-              <Camera size={24} strokeWidth={1.5} />
-              <span className="text-xs">Add outfit photo</span>
-            </div>
-          )}
-        </div>
-        <input ref={photoRef} name="photo" type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
+        <PhotoPicker
+          initialUrl={log?.photo_url ?? null}
+          label="Add outfit photo"
+          alt="Outfit preview"
+          className="aspect-[4/3] max-w-[240px]"
+          onChange={setPhoto}
+        />
       </div>
 
       {/* Items from closet */}
