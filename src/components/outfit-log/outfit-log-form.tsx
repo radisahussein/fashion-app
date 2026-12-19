@@ -30,7 +30,7 @@ export function OutfitLogForm({ closetItems, log, defaultDate }: Props) {
   const [serverError, setServerError] = useState<string | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
-  const { register, control, handleSubmit, formState: { errors } } = useForm<OutfitLogFormValues>({
+  const { register, control, handleSubmit, setError, formState: { errors } } = useForm<OutfitLogFormValues>({
     resolver: zodResolver(outfitLogSchema),
     defaultValues: {
       worn_date: log?.worn_date ?? defaultDate,
@@ -52,8 +52,10 @@ export function OutfitLogForm({ closetItems, log, defaultDate }: Props) {
         ? await updateOutfitLogAction(log.id, formData)
         : await createOutfitLogAction(formData)
 
-      if ("error" in result) {
-        setServerError("Please fix the errors above")
+      if (result.error) {
+        const dateError = result.error.worn_date?.[0]
+        if (dateError) setError("worn_date", { message: dateError })
+        else setServerError("Please fix the errors above")
         return
       }
 

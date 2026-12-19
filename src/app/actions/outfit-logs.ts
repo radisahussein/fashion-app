@@ -9,6 +9,8 @@ import {
 } from "@/lib/db/outfit-logs"
 import { photoChange } from "@/lib/db/photos"
 
+const DATE_TAKEN = { error: { worn_date: ["You already logged an outfit for this date"] } }
+
 export async function createOutfitLogAction(formData: FormData) {
   const itemIds = formData.getAll("item_ids") as string[]
 
@@ -35,6 +37,7 @@ export async function createOutfitLogAction(formData: FormData) {
     },
     itemIds
   )
+  if (!log) return DATE_TAKEN
 
   revalidatePath("/outfit-log")
   revalidatePath("/")
@@ -56,7 +59,7 @@ export async function updateOutfitLogAction(id: string, formData: FormData) {
     return { error: parsed.error.flatten().fieldErrors }
   }
 
-  await updateOutfitLog(
+  const log = await updateOutfitLog(
     id,
     {
       worn_date: parsed.data.worn_date,
@@ -67,6 +70,7 @@ export async function updateOutfitLogAction(id: string, formData: FormData) {
     },
     itemIds
   )
+  if (!log) return DATE_TAKEN
 
   revalidatePath("/outfit-log")
   revalidatePath("/")

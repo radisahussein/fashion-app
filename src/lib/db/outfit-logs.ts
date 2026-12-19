@@ -29,11 +29,15 @@ export async function getOutfitLog(id: string): Promise<OutfitLog | null> {
   return normalizeLog(data)
 }
 
+// outfit_logs is UNIQUE (user_id, worn_date): one log per day.
+const DATE_TAKEN = "23505"
+
 function linkItems(logId: string, itemIds: string[]) {
   return replaceItems("outfit_log_items", { outfit_log_id: logId }, itemIds.map((clothing_item_id) => ({ clothing_item_id })))
 }
 
-export async function createOutfitLog(log: CreateOutfitLog, itemIds: string[]): Promise<OutfitLog> {
+/** Returns null when that date already has a log. */
+export async function createOutfitLog(log: CreateOutfitLog, itemIds: string[]): Promise<OutfitLog | null> {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error("Not authenticated")
@@ -43,6 +47,7 @@ export async function createOutfitLog(log: CreateOutfitLog, itemIds: string[]): 
     .insert({ ...log, user_id: user.id })
     .select()
     .single()
+  if (error?.code === DATE_TAKEN) return null
   if (error) throw new Error(error.message)
 
   // A log left without its items would still hold its date and block the retry.
@@ -53,7 +58,8 @@ export async function createOutfitLog(log: CreateOutfitLog, itemIds: string[]): 
   return data
 }
 
-export async function updateOutfitLog(id: string, log: Partial<CreateOutfitLog>, itemIds: string[]): Promise<OutfitLog> {
+/** Returns null when the new date already has a log. */
+export async function updateOutfitLog(id: string, log: Partial<CreateOutfitLog>, itemIds: string[]): Promise<OutfitLog | null> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from("outfit_logs")
@@ -61,6 +67,7 @@ export async function updateOutfitLog(id: string, log: Partial<CreateOutfitLog>,
     .eq("id", id)
     .select()
     .single()
+  if (error?.code === DATE_TAKEN) return null
   if (error) throw new Error(error.message)
 
   await linkItems(id, itemIds)
