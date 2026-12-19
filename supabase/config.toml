@@ -127,11 +127,11 @@ file_size_limit = "50MiB"
 
 # Demo pictures for seed.sql, uploaded on start and db reset. The migrations create these buckets.
 [storage.buckets.clothing-photos]
-public = false
+public = true
 objects_path = "./seed/clothing-photos"
 
 [storage.buckets.outfit-photos]
-public = false
+public = true
 objects_path = "./seed/outfit-photos"
 
 # Allow connections via S3 compatible clients
