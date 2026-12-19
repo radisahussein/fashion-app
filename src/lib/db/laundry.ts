@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server"
 import { localDay } from "@/lib/dates"
+import { sessionStatus } from "@/lib/laundry/status"
 import type { ClothingItem, LaundrySession, LaundryItem, LaundryStatus } from "@/types"
 
 function normalizeSession(row: Record<string, unknown>): LaundrySession {
@@ -93,39 +94,24 @@ export async function createLaundrySession(
   return getLaundrySession(session.id) as Promise<LaundrySession>
 }
 
-export async function updateReturnedItems(
-  sessionId: string,
-  returnedIds: string[]
-): Promise<LaundrySession> {
+export async function updateReturnedItems(sessionId: string, returnedIds: string[]): Promise<void> {
   const supabase = await createClient()
-
   const session = await getLaundrySession(sessionId)
   if (!session) throw new Error("Session not found")
 
-  const allIds = (session.items ?? []).map((i) => i.clothing_item_id)
-  const returnedSet = new Set(returnedIds)
+  const results = await Promise.all([
+    supabase.from("laundry_items").update({ returned: true }).eq("session_id", sessionId).in("clothing_item_id", returnedIds),
+    supabase.from("laundry_items").update({ returned: false }).eq("session_id", sessionId).not("clothing_item_id", "in", `(${returnedIds.join(",")})`),
+  ])
+  const failed = results.find((r) => r.error)
+  if (failed) throw failed.error
 
-  await Promise.all(
-    allIds.map((id) =>
-      supabase
-        .from("laundry_items")
-        .update({ returned: returnedSet.has(id) })
-        .eq("session_id", sessionId)
-        .eq("clothing_item_id", id)
-    )
-  )
-
-  const allReturned = allIds.every((id) => returnedSet.has(id))
-  const noneReturned = allIds.every((id) => !returnedSet.has(id))
-  const newStatus: LaundryStatus = allReturned ? "completed" : noneReturned ? "ongoing" : "partial"
-
+  const status = sessionStatus((session.items ?? []).map((i) => i.clothing_item_id), returnedIds)
   const { error } = await supabase
     .from("laundry_sessions")
-    .update({ status: newStatus, end_date: allReturned ? localDay() : null })
+    .update({ status, end_date: status === "completed" ? localDay() : null })
     .eq("id", sessionId)
   if (error) throw error
-
-  return getLaundrySession(sessionId) as Promise<LaundrySession>
 }
 
 export async function deleteLaundrySession(id: string): Promise<void> {

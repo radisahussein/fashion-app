@@ -18,6 +18,7 @@ export function ReturnChecklist({ session }: Props) {
   const [returnedIds, setReturnedIds] = useState<Set<string>>(
     new Set((session.items ?? []).filter((i) => i.returned).map((i) => i.clothing_item_id))
   )
+  const [error, setError] = useState<string | null>(null)
 
   function toggle(id: string) {
     setReturnedIds((prev) => {
@@ -29,7 +30,8 @@ export function ReturnChecklist({ session }: Props) {
 
   function handleSave() {
     startTransition(async () => {
-      await updateReturnedItemsAction(session.id, Array.from(returnedIds))
+      const result = await updateReturnedItemsAction(session.id, Array.from(returnedIds))
+      setError(result.error ?? null)
       router.refresh()
     })
   }
@@ -78,6 +80,8 @@ export function ReturnChecklist({ session }: Props) {
           )
         })}
       </div>
+
+      {error && <p className="text-xs text-destructive">{error}</p>}
 
       <Button
         onClick={handleSave}

@@ -1,35 +1,22 @@
 import { describe, it, expect } from "vitest"
+import { sessionStatus } from "@/lib/laundry/status"
 
-function deriveStatus(
-  allIds: string[],
-  returnedIds: Set<string>
-): "ongoing" | "completed" | "partial" {
-  if (allIds.length === 0) return "ongoing"
-  const allReturned = allIds.every((id) => returnedIds.has(id))
-  const noneReturned = allIds.every((id) => !returnedIds.has(id))
-  if (allReturned) return "completed"
-  if (noneReturned) return "ongoing"
-  return "partial"
-}
+// From the PRD's laundry tracker: a session shows whether every item came back, only some, or none yet.
+describe("sessionStatus", () => {
+  const crewTee = "10000000-0000-4000-8000-000000000002"
+  const linenShirt = "10000000-0000-4000-8000-000000000004"
+  const jeans = "10000000-0000-4000-8000-000000000005"
+  const sent = [crewTee, linenShirt, jeans]
 
-describe("laundry session status logic", () => {
-  it("ongoing when nothing returned", () => {
-    expect(deriveStatus(["a", "b"], new Set())).toBe("ongoing")
+  it("is ongoing while nothing has come back", () => {
+    expect(sessionStatus(sent, [])).toBe("ongoing")
   })
 
-  it("completed when all returned", () => {
-    expect(deriveStatus(["a", "b"], new Set(["a", "b"]))).toBe("completed")
+  it("is partial when only some items came back", () => {
+    expect(sessionStatus(sent, [crewTee])).toBe("partial")
   })
 
-  it("partial when some returned", () => {
-    expect(deriveStatus(["a", "b", "c"], new Set(["a"]))).toBe("partial")
-  })
-
-  it("ongoing when empty item list", () => {
-    expect(deriveStatus([], new Set())).toBe("ongoing")
-  })
-
-  it("completed when single item returned", () => {
-    expect(deriveStatus(["x"], new Set(["x"]))).toBe("completed")
+  it("is completed when every item came back", () => {
+    expect(sessionStatus(sent, [crewTee, linenShirt, jeans])).toBe("completed")
   })
 })
