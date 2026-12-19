@@ -2,23 +2,18 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+Run the app against a local Supabase stack with demo data. You need Node.js 20.9 or later and Docker.
 
 ```bash
+npm ci
+npx supabase@2 start   # applies the migrations, then seeds the demo user, wardrobe and pictures
+npx supabase@2 status -o env | sed -n -e 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/p' -e 's/^ANON_KEY=/NEXT_PUBLIC_SUPABASE_ANON_KEY=/p' > .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [http://localhost:3000](http://localhost:3000) and sign in as `demo@example.com` with the password `wardrobe-demo`.
+The demo outfit log always ends yesterday. `npx supabase@2 db reset` restores the demo data and `npx supabase@2 stop` shuts the stack down.
+The seed pictures in `supabase/seed/` are original drawings made for this project.
 
 ## Learn More
 
