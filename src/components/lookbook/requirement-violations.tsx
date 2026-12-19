@@ -6,7 +6,7 @@ export function RequirementViolations({ violations }: { violations: RequirementV
   return (
     <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 space-y-1.5">
       {violations.map((v) => (
-        <div key={v.rule} className="flex items-start gap-2">
+        <div key={v.message} className="flex items-start gap-2">
           <AlertCircle size={14} className="text-destructive mt-0.5 shrink-0" strokeWidth={1.5} />
           <p className="text-xs text-destructive">{v.message}</p>
         </div>

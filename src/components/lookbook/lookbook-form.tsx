@@ -15,6 +15,9 @@ import { createLookbookAction, updateLookbookAction } from "@/app/actions/lookbo
 import { CATEGORIES } from "@/lib/schemas/clothing"
 import type { ClothingItem, Lookbook } from "@/types"
 
+// Number inputs give strings; the live rule check compares numbers, and an empty field means no rule.
+const toNumber = (value: string) => (value === "" ? undefined : Number(value))
+
 interface Props {
   closetItems: ClothingItem[]
   lookbook?: Lookbook
@@ -105,7 +108,7 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
             <Label htmlFor="min_accessories" className="text-xs text-muted-foreground">Min accessories</Label>
             <Input
               id="min_accessories"
-              {...register("min_accessories")}
+              {...register("min_accessories", { setValueAs: toNumber })}
               name="min_accessories"
               type="number"
               min={0}
@@ -118,7 +121,7 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
             <Label htmlFor="min_colors" className="text-xs text-muted-foreground">Min colors</Label>
             <Input
               id="min_colors"
-              {...register("min_colors")}
+              {...register("min_colors", { setValueAs: toNumber })}
               name="min_colors"
               type="number"
               min={0}
