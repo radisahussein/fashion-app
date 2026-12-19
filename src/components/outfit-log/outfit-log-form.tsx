@@ -34,8 +34,8 @@ export function OutfitLogForm({ closetItems, log, defaultDate }: Props) {
     resolver: zodResolver(outfitLogSchema),
     defaultValues: {
       worn_date: log?.worn_date ?? defaultDate ?? new Date().toISOString().split("T")[0],
-      occasion: log?.occasion as typeof OCCASIONS[number] | undefined,
-      rating: log?.rating ?? undefined,
+      occasion: (log?.occasion ?? "") as OutfitLogFormValues["occasion"],
+      rating: log?.rating ?? null,
       notes: log?.notes ?? "",
     },
   })

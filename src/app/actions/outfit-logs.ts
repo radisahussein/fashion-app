@@ -27,7 +27,7 @@ export async function createOutfitLogAction(formData: FormData) {
   const log = await createOutfitLog(
     {
       worn_date: parsed.data.worn_date,
-      occasion: parsed.data.occasion ?? null,
+      occasion: parsed.data.occasion || null,
       rating: parsed.data.rating ?? null,
       notes: parsed.data.notes || null,
       photo_url: null,
@@ -60,7 +60,7 @@ export async function updateOutfitLogAction(id: string, formData: FormData) {
     id,
     {
       worn_date: parsed.data.worn_date,
-      occasion: parsed.data.occasion ?? null,
+      occasion: parsed.data.occasion || null,
       rating: parsed.data.rating ?? null,
       notes: parsed.data.notes || null,
       ...(await photoChange(formData, "outfit-photos")),

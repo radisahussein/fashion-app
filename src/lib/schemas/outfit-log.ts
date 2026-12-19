@@ -7,8 +7,9 @@ export const OCCASIONS = [
 
 export const outfitLogSchema = z.object({
   worn_date: z.string().min(1, "Date is required"),
-  occasion: z.enum(OCCASIONS).optional(),
-  rating: z.number().int().min(1).max(5).optional(),
+  // The form sends "" for the None occasion and null for a cleared rating.
+  occasion: z.enum(OCCASIONS).or(z.literal("")).optional(),
+  rating: z.number().int().min(1).max(5).nullable().optional(),
   notes: z.string().max(500).optional().or(z.literal("")),
 })
 

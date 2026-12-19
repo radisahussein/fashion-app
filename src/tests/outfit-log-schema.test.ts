@@ -22,6 +22,13 @@ describe("outfitLogSchema", () => {
     expect(result.success).toBe(true)
   })
 
+  // Bug: the log form sends "" for the None occasion and null after a star is tapped twice,
+  // and the schema rejected both, so Log outfit did nothing.
+  it("accepts no occasion and a cleared rating as the log form sends them", () => {
+    const result = outfitLogSchema.safeParse({ worn_date: "2026-12-20", occasion: "", rating: null })
+    expect(result.success).toBe(true)
+  })
+
   it("rejects invalid occasion", () => {
     const result = outfitLogSchema.safeParse({ ...valid, occasion: "wedding" })
     expect(result.success).toBe(false)
