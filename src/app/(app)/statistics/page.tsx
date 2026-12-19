@@ -55,7 +55,7 @@ export default async function StatisticsPage() {
 
       {/* Least worn */}
       {stats.leastWornItems.length > 0 && (
-        <Section title="Worn least recently">
+        <Section title="Least worn">
           <ItemStatList items={stats.leastWornItems} />
         </Section>
       )}

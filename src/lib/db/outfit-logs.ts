@@ -4,17 +4,26 @@ import { createClient } from "@/lib/supabase/server"
 import { replaceItems } from "@/lib/db/item-links"
 import type { OutfitLog, CreateOutfitLog } from "@/types"
 
-export async function getOutfitLogs(limit = 30): Promise<OutfitLog[]> {
+export async function getOutfitLogs(limit?: number): Promise<OutfitLog[]> {
   const supabase = await createClient()
-  const { data, error } = await supabase
+  const query = supabase
     .from("outfit_logs")
     .select(`*, items:outfit_log_items(clothing_item:clothing_items(*))`)
     .order("worn_date", { ascending: false })
-    .limit(limit)
+  const { data, error } = await (limit ? query.limit(limit) : query)
 
   if (error) throw new Error(error.message)
 
   return (data ?? []).map(normalizeLog)
+}
+
+/** How many logs were worn on or after `since` (YYYY-MM-DD), or in all. */
+export async function countOutfitLogs(since?: string): Promise<number> {
+  const supabase = await createClient()
+  const query = supabase.from("outfit_logs").select("id", { count: "exact", head: true })
+  const { count, error } = await (since ? query.gte("worn_date", since) : query)
+  if (error) throw new Error(error.message)
+  return count ?? 0
 }
 
 export async function getOutfitLog(id: string): Promise<OutfitLog | null> {
