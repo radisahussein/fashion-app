@@ -75,9 +75,12 @@ export async function createLaundrySession(
   itemIds: string[]
 ): Promise<LaundrySession> {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error("Not authenticated")
+
   const { data: session, error } = await supabase
     .from("laundry_sessions")
-    .insert({ ...input, status: "ongoing" })
+    .insert({ ...input, user_id: user.id, status: "ongoing" })
     .select()
     .single()
   if (error) throw error
