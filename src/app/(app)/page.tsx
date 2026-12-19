@@ -1,17 +1,18 @@
 import Link from "next/link"
 import Image from "next/image"
 import { BarChart2, ChevronRight, Star } from "lucide-react"
-import { getOutfitLogs } from "@/lib/db/outfit-logs"
+import { countOutfitLogs, getOutfitLogs } from "@/lib/db/outfit-logs"
 import { getClothingItems } from "@/lib/db/clothing"
 import { getLaundrySessions } from "@/lib/db/laundry"
 import { format, parseISO } from "date-fns"
 import { localDay } from "@/lib/dates"
 
 export default async function HomePage() {
-  const [logs, allItems, laundrySessions] = await Promise.all([
+  const [logs, allItems, laundrySessions, loggedThisMonth] = await Promise.all([
     getOutfitLogs(14),
     getClothingItems(),
     getLaundrySessions(),
+    countOutfitLogs(`${localDay().slice(0, 7)}-01`),
   ])
   const openLaundry = laundrySessions.filter((s) => s.status !== "completed")
 
@@ -66,7 +67,7 @@ export default async function HomePage() {
       {/* Outfit streak */}
       <div className="rounded-2xl bg-card border border-border p-4 shadow-[0_2px_12px_rgba(45,38,38,0.06)]">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-1">Logged</p>
-        <p className="text-2xl font-semibold">{logs.length} <span className="text-base font-normal text-muted-foreground">outfits this month</span></p>
+        <p className="text-2xl font-semibold">{loggedThisMonth} <span className="text-base font-normal text-muted-foreground">outfits this month</span></p>
       </div>
 
       {/* Laundry widget */}
