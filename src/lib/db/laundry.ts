@@ -51,17 +51,15 @@ export async function getLaundrySession(id: string): Promise<LaundrySession | nu
   return normalizeSession(data)
 }
 
+// By item, not session status: a partial session still has items out.
 export async function getActiveSessionItemIds(): Promise<Set<string>> {
   const supabase = await createClient()
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("laundry_items")
-    .select("clothing_item_id, laundry_sessions!inner(status)")
-    .eq("laundry_sessions.status", "ongoing")
-  const ids = new Set<string>()
-  for (const row of data ?? []) {
-    ids.add(row.clothing_item_id)
-  }
-  return ids
+    .select("clothing_item_id")
+    .eq("returned", false)
+  if (error) throw error
+  return new Set(data.map((row) => row.clothing_item_id))
 }
 
 export async function createLaundrySession(

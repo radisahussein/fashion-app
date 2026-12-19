@@ -13,7 +13,7 @@ export default async function HomePage() {
     getClothingItems(),
     getLaundrySessions(),
   ])
-  const ongoingLaundry = laundrySessions.filter((s) => s.status === "ongoing")
+  const openLaundry = laundrySessions.filter((s) => s.status !== "completed")
 
   const yesterday = localDay(1)
   const yesterdayLog = logs.find((l) => l.worn_date === yesterday)
@@ -70,15 +70,14 @@ export default async function HomePage() {
       </div>
 
       {/* Laundry widget */}
-      {ongoingLaundry.length > 0 && (
+      {openLaundry.length > 0 && (
         <Section title="In laundry" href="/laundry">
-          {ongoingLaundry.map((s) => {
-            const total = s.items?.length ?? 0
-            const returned = s.items?.filter((i) => i.returned).length ?? 0
+          {openLaundry.map((s) => {
+            const out = s.items?.filter((i) => !i.returned).length ?? 0
             return (
               <div key={s.id} className="flex justify-between items-center text-sm">
                 <span className="font-medium truncate">{s.location_name}</span>
-                <span className="text-muted-foreground shrink-0 ml-2">{returned}/{total}</span>
+                <span className="text-muted-foreground shrink-0 ml-2">{out} still out</span>
               </div>
             )
           })}
