@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { lookbookSchema } from "@/lib/schemas/lookbook"
-import { createLookbook, updateLookbook, deleteLookbook } from "@/lib/db/lookbooks"
+import { createLookbook, getLookbook, updateLookbook, deleteLookbook } from "@/lib/db/lookbooks"
 import type { LookbookRequirements } from "@/types"
 
 export async function createLookbookAction(formData: FormData) {
@@ -31,12 +31,16 @@ export async function updateLookbookAction(id: string, formData: FormData) {
   if (!parsed.success) return { error: parsed.error.flatten().fieldErrors }
 
   const requirements = buildRequirements(parsed.data)
+  const before = await getLookbook(id)
+  // The saved preview pictures the old items, in their old order.
+  const itemsChanged = before?.items?.map((i) => i.id).join() !== itemIds.join()
   await updateLookbook(
     id,
     {
       name: parsed.data.name,
       description: parsed.data.description || null,
       requirements,
+      ...(itemsChanged && { composite_image_url: null }),
     },
     itemIds
   )
