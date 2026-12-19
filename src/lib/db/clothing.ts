@@ -1,5 +1,3 @@
-"use server"
-
 import { createClient } from "@/lib/supabase/server"
 import type { ClothingItem, CreateClothingItem, UpdateClothingItem } from "@/types"
 

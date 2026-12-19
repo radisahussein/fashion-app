@@ -1,5 +1,3 @@
-"use server"
-
 import { getClothingItems } from "@/lib/db/clothing"
 import { countOutfitLogs, getOutfitLogs } from "@/lib/db/outfit-logs"
 import { countWears } from "@/lib/statistics/wear-counts"

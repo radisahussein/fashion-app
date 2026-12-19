@@ -1,5 +1,3 @@
-"use server"
-
 import { createClient } from "@/lib/supabase/server"
 import { localDay } from "@/lib/dates"
 import { sessionStatus } from "@/lib/laundry/status"

@@ -1,5 +1,3 @@
-"use server"
-
 import { createClient } from "@/lib/supabase/server"
 import { replaceItems } from "@/lib/db/item-links"
 import type { Lookbook, CreateLookbook, UpdateLookbook } from "@/types"
