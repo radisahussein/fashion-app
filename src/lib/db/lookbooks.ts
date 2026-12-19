@@ -1,7 +1,13 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
+import { replaceItems } from "@/lib/db/item-links"
 import type { Lookbook, CreateLookbook, UpdateLookbook } from "@/types"
+
+function linkItems(lookbookId: string, itemIds: string[]) {
+  const rows = itemIds.map((clothing_item_id, layer_order) => ({ clothing_item_id, layer_order }))
+  return replaceItems("lookbook_items", { lookbook_id: lookbookId }, rows)
+}
 
 export async function getLookbooks(): Promise<Lookbook[]> {
   const supabase = await createClient()
@@ -42,17 +48,7 @@ export async function createLookbook(
 
   if (error) throw new Error(error.message)
 
-  if (itemIds.length > 0) {
-    const { error: itemsError } = await supabase.from("lookbook_items").insert(
-      itemIds.map((clothing_item_id, i) => ({
-        lookbook_id: data.id,
-        clothing_item_id,
-        layer_order: i,
-      }))
-    )
-    if (itemsError) throw new Error(itemsError.message)
-  }
-
+  await linkItems(data.id, itemIds)
   return data
 }
 
@@ -71,19 +67,7 @@ export async function updateLookbook(
 
   if (error) throw new Error(error.message)
 
-  if (itemIds !== undefined) {
-    await supabase.from("lookbook_items").delete().eq("lookbook_id", id)
-    if (itemIds.length > 0) {
-      await supabase.from("lookbook_items").insert(
-        itemIds.map((clothing_item_id, i) => ({
-          lookbook_id: id,
-          clothing_item_id,
-          layer_order: i,
-        }))
-      )
-    }
-  }
-
+  if (itemIds) await linkItems(id, itemIds)
   return data
 }
 
