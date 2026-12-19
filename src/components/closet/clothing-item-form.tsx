@@ -42,7 +42,6 @@ export function ClothingItemForm({ item }: Props) {
       date_purchased: item?.date_purchased ?? "",
       notes: item?.notes ?? "",
       is_active: item?.is_active ?? true,
-      photo_url: item?.photo_url ?? null,
     },
   })
 

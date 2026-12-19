@@ -10,7 +10,6 @@ export const outfitLogSchema = z.object({
   occasion: z.enum(OCCASIONS).optional(),
   rating: z.number().int().min(1).max(5).optional(),
   notes: z.string().max(500).optional().or(z.literal("")),
-  photo_url: z.string().nullable().optional(),
 })
 
 export type OutfitLogFormValues = z.infer<typeof outfitLogSchema>

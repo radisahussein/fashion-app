@@ -107,26 +107,6 @@ export async function deleteOutfitLog(id: string): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
-export async function uploadOutfitPhoto(logId: string, file: File): Promise<string> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (!user) throw new Error("Not authenticated")
-
-  const ext = file.name.split(".").pop()
-  const path = `${user.id}/${logId}.${ext}`
-
-  const { error } = await supabase.storage
-    .from("outfit-photos")
-    .upload(path, file, { upsert: true })
-
-  if (error) throw new Error(error.message)
-
-  const { data } = supabase.storage.from("outfit-photos").getPublicUrl(path)
-  return data.publicUrl
-}
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function normalizeLog(raw: any): OutfitLog {
   const { items, ...rest } = raw

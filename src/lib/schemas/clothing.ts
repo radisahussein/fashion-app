@@ -11,7 +11,6 @@ export const clothingItemSchema = z.object({
   date_purchased: z.string().optional().or(z.literal("")),
   notes: z.string().max(500).optional().or(z.literal("")),
   is_active: z.boolean().optional(),
-  photo_url: z.string().nullable().optional(),
 })
 
 export type ClothingItemFormValues = z.infer<typeof clothingItemSchema>

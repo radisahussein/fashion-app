@@ -6,8 +6,8 @@ import {
   createOutfitLog,
   updateOutfitLog,
   deleteOutfitLog,
-  uploadOutfitPhoto,
 } from "@/lib/db/outfit-logs"
+import { photoChange } from "@/lib/db/photos"
 
 export async function createOutfitLogAction(formData: FormData) {
   const itemIds = formData.getAll("item_ids") as string[]
@@ -31,15 +31,10 @@ export async function createOutfitLogAction(formData: FormData) {
       rating: parsed.data.rating ?? null,
       notes: parsed.data.notes || null,
       photo_url: null,
+      ...(await photoChange(formData, "outfit-photos")),
     },
     itemIds
   )
-
-  const photoFile = formData.get("photo") as File | null
-  if (photoFile && photoFile.size > 0) {
-    const photoUrl = await uploadOutfitPhoto(log.id, photoFile)
-    await updateOutfitLog(log.id, { photo_url: photoUrl })
-  }
 
   revalidatePath("/outfit-log")
   revalidatePath("/")
@@ -61,12 +56,6 @@ export async function updateOutfitLogAction(id: string, formData: FormData) {
     return { error: parsed.error.flatten().fieldErrors }
   }
 
-  const photoFile = formData.get("photo") as File | null
-  let photo_url: string | null | undefined = undefined
-  if (photoFile && photoFile.size > 0) {
-    photo_url = await uploadOutfitPhoto(id, photoFile)
-  }
-
   await updateOutfitLog(
     id,
     {
@@ -74,7 +63,7 @@ export async function updateOutfitLogAction(id: string, formData: FormData) {
       occasion: parsed.data.occasion ?? null,
       rating: parsed.data.rating ?? null,
       notes: parsed.data.notes || null,
-      ...(photo_url !== undefined && { photo_url }),
+      ...(await photoChange(formData, "outfit-photos")),
     },
     itemIds
   )

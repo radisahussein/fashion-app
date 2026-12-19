@@ -1,26 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { createServerClient } from "@supabase/ssr"
-import { cookies } from "next/headers"
-import { getLookbook } from "@/lib/db/lookbooks"
+import { createClient } from "@/lib/supabase/server"
+import { getLookbook, updateLookbook } from "@/lib/db/lookbooks"
+import { uploadPhoto } from "@/lib/db/photos"
 import { buildComposite } from "@/lib/image/composite"
-import { saveLookbookComposite } from "@/lib/db/lookbooks"
 
 export const runtime = "nodejs"
 export const maxDuration = 30
 
 export async function GET(request: NextRequest) {
-  const cookieStore = await cookies()
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (cs) => cs.forEach(({ name, value, options }) => cookieStore.set(name, value, options)),
-      },
-    }
-  )
-
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
@@ -38,9 +26,9 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "No photos on items" }, { status: 400 })
   }
 
-  const buf = await buildComposite(photoUrls)
-  const url = await saveLookbookComposite(id, buf, user.id)
-  await supabase.from("lookbooks").update({ composite_image_url: url }).eq("id", id)
+  const png = await buildComposite(photoUrls)
+  const url = await uploadPhoto("lookbook-composites", new File([new Uint8Array(png)], "composite.png", { type: "image/png" }))
+  await updateLookbook(id, { composite_image_url: url })
 
   return NextResponse.json({ url })
 }

@@ -67,36 +67,3 @@ export async function deleteClothingItem(id: string): Promise<void> {
 
   if (error) throw new Error(error.message)
 }
-
-export async function uploadClothingPhoto(itemId: string, file: File): Promise<string> {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  if (!user) throw new Error("Not authenticated")
-
-  const ext = file.name.split(".").pop()
-  const path = `${user.id}/${itemId}.${ext}`
-
-  const { error } = await supabase.storage
-    .from("clothing-photos")
-    .upload(path, file, { upsert: true })
-
-  if (error) throw new Error(error.message)
-
-  const { data } = supabase.storage.from("clothing-photos").getPublicUrl(path)
-  return data.publicUrl
-}
-
-export async function getClothingPhotoUrl(photoUrl: string): Promise<string> {
-  const supabase = await createClient()
-  const path = photoUrl.split("clothing-photos/")[1]
-  if (!path) return photoUrl
-
-  const { data } = await supabase.storage
-    .from("clothing-photos")
-    .createSignedUrl(path, 3600)
-
-  return data?.signedUrl ?? photoUrl
-}

@@ -93,20 +93,6 @@ export async function deleteLookbook(id: string): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
-export async function saveLookbookComposite(id: string, file: Buffer, userId: string): Promise<string> {
-  const supabase = await createClient()
-  const path = `${userId}/${id}.png`
-
-  const { error } = await supabase.storage
-    .from("lookbook-composites")
-    .upload(path, file, { contentType: "image/png", upsert: true })
-
-  if (error) throw new Error(error.message)
-
-  const { data } = supabase.storage.from("lookbook-composites").getPublicUrl(path)
-  return data.publicUrl
-}
-
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function normalizeEntry(raw: any): Lookbook {
   const { items, ...rest } = raw
