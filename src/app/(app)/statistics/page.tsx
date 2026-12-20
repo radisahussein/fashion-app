@@ -12,6 +12,14 @@ export default async function StatisticsPage() {
     <main className="px-4 pt-6 pb-6 space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Statistics</h1>
 
+      {stats.insights.length > 0 && (
+        <Section title="Insights">
+          {stats.insights.map((line) => (
+            <p key={line} className="text-sm">{line}</p>
+          ))}
+        </Section>
+      )}
+
       {/* Summary */}
       <div className="rounded-2xl bg-card border border-border p-4 shadow-[0_2px_12px_rgba(45,38,38,0.06)]">
         <div className="flex items-center gap-2 mb-1">
@@ -22,9 +30,9 @@ export default async function StatisticsPage() {
         <p className="text-sm text-muted-foreground">outfits logged</p>
       </div>
 
-      {/* Category breakdown */}
       {stats.categoryBreakdown.length > 0 && (
-        <Section title="Category breakdown">
+        <Section title="Pieces worn by category">
+          <p className="text-xs text-muted-foreground">Across every outfit you logged</p>
           <div className="space-y-2">
             {stats.categoryBreakdown.map(({ category, count }) => {
               const max = stats.categoryBreakdown[0].count
@@ -58,6 +66,19 @@ export default async function StatisticsPage() {
       {stats.leastWornItems.length > 0 && (
         <Section title="Least worn">
           <ItemStatList items={stats.leastWornItems} />
+        </Section>
+      )}
+
+      {stats.mostWornOutfits.length > 0 && (
+        <Section title="Most worn outfits">
+          <div className="space-y-2">
+            {stats.mostWornOutfits.map(({ log, count }) => (
+              <Link key={log.id} href={`/outfit-log/${log.id}`} className="flex items-center gap-3">
+                <p className="flex-1 min-w-0 text-sm">{log.items?.map((item) => item.name).join(", ")}</p>
+                <span className="text-sm font-semibold text-primary shrink-0">{count}×</span>
+              </Link>
+            ))}
+          </div>
         </Section>
       )}
 

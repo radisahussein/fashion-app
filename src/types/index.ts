@@ -37,6 +37,11 @@ export interface ItemStat {
   count: number
 }
 
+export interface OutfitStat {
+  log: OutfitLog // the newest log of this set of items
+  count: number
+}
+
 export interface CategoryStat {
   category: Category
   count: number
@@ -70,8 +75,10 @@ export interface RequirementViolation {
 
 export interface OutfitStats {
   totalLogs: number
+  insights: string[]
   mostWornItems: ItemStat[]
   leastWornItems: ItemStat[]
+  mostWornOutfits: OutfitStat[]
   recentLogs: OutfitLog[]
   categoryBreakdown: CategoryStat[]
 }
