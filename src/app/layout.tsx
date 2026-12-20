@@ -1,15 +1,9 @@
 import type { Metadata, Viewport } from "next"
-import { Outfit, Geist_Mono } from "next/font/google"
+import { Outfit } from "next/font/google"
 import "./globals.css"
 
 const outfit = Outfit({
   variable: "--font-outfit",
-  subsets: ["latin"],
-  display: "swap",
-})
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
 })
@@ -41,7 +35,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${outfit.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${outfit.variable}`}>
       <body className="min-h-[100dvh] bg-background text-foreground antialiased">
         {children}
       </body>

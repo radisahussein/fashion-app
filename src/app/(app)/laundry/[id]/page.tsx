@@ -45,7 +45,7 @@ export default async function LaundrySessionPage({ params }: Props) {
           <span className={`font-medium ${
             session.status === "completed" ? "text-secondary"
             : session.status === "partial" ? "text-destructive"
-            : "text-laundry-foreground"
+            : "text-laundry"
           }`}>
             {STATUS_LABEL[session.status]}
           </span>
