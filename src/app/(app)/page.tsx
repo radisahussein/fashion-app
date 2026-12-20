@@ -1,6 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
-import { BarChart2, Star } from "lucide-react"
+import { BarChart2, LogOut, Star } from "lucide-react"
+import { signOutAction } from "@/app/actions/auth"
 import { countOutfitLogs, getOutfitLogs } from "@/lib/db/outfit-logs"
 import { getClothingItems } from "@/lib/db/clothing"
 import { getLaundrySessions } from "@/lib/db/laundry"
@@ -31,9 +32,16 @@ export default async function HomePage() {
           <h1 className="text-2xl font-semibold tracking-tight">Wardrobe</h1>
           <p className="text-sm text-muted-foreground">{format(parseISO(localDay()), "EEEE, MMMM d")}</p>
         </div>
-        <Link href="/statistics" className="flex items-center gap-1 text-sm text-muted-foreground">
-          <BarChart2 size={18} strokeWidth={1.5} />
-        </Link>
+        <div className="flex items-center gap-4 text-muted-foreground">
+          <Link href="/statistics" aria-label="Statistics">
+            <BarChart2 size={18} strokeWidth={1.5} />
+          </Link>
+          <form action={signOutAction}>
+            <button type="submit" aria-label="Sign out" className="flex">
+              <LogOut size={18} strokeWidth={1.5} />
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* Yesterday's outfit */}
