@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { replaceItems } from "@/lib/db/item-links"
 import { getClothingItems } from "@/lib/db/clothing"
 import { getActiveSessionItemIds } from "@/lib/db/laundry"
+import { getLookbooks } from "@/lib/db/lookbooks"
 import { shiftMonth } from "@/lib/dates"
 import type { ClothingItem, OutfitLog, CreateOutfitLog } from "@/types"
 
@@ -21,10 +22,13 @@ export async function getOutfitLogs(month?: string): Promise<OutfitLog[]> {
   return (data ?? []).map(normalizeLog)
 }
 
-/** What the log form offers: the closet, and which of its items are at the laundry. */
+/** What the log form offers: the closet, which items are at the laundry, and lookbooks whose rules it can check. */
 export async function getLogFormOptions() {
-  const [closetItems, laundryIds] = await Promise.all([getClothingItems(), getActiveSessionItemIds()])
-  return { closetItems, inLaundry: [...laundryIds] }
+  const [closetItems, laundryIds, lookbooks] = await Promise.all([getClothingItems(), getActiveSessionItemIds(), getLookbooks()])
+  const ruleBooks = lookbooks
+    .filter((lb) => Object.keys(lb.requirements).length > 0)
+    .map(({ id, name, requirements }) => ({ id, name, requirements }))
+  return { closetItems, inLaundry: [...laundryIds], ruleBooks }
 }
 
 /** How many logs were worn on or after `since` (YYYY-MM-DD), or in all. */

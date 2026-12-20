@@ -10,18 +10,20 @@ import { Label } from "@/components/ui/label"
 import { PhotoPicker } from "@/components/ui/photo-picker"
 import { ItemSelector } from "./item-selector"
 import { RatingStars } from "./rating-stars"
+import { RuleCheck } from "./rule-check"
 import { outfitLogSchema, OCCASIONS, type OutfitLogFormValues } from "@/lib/schemas/outfit-log"
 import { createOutfitLogAction, updateOutfitLogAction } from "@/app/actions/outfit-logs"
-import type { ClothingItem, OutfitLog } from "@/types"
+import type { ClothingItem, Lookbook, OutfitLog } from "@/types"
 
 interface Props {
   closetItems: ClothingItem[]
   inLaundry: string[]
+  ruleBooks: Pick<Lookbook, "id" | "name" | "requirements">[]
   log?: OutfitLog
   defaultDate?: string
 }
 
-export function OutfitLogForm({ closetItems, inLaundry, log, defaultDate }: Props) {
+export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, defaultDate }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [photo, setPhoto] = useState<File | null>() // undefined: photo unchanged
@@ -92,6 +94,10 @@ export function OutfitLogForm({ closetItems, inLaundry, log, defaultDate }: Prop
           <Label className="text-sm font-medium">Items worn</Label>
           <ItemSelector items={closetItems} selected={selectedItems} onChange={setSelectedItems} inLaundry={inLaundry} />
         </div>
+      )}
+
+      {ruleBooks.length > 0 && (
+        <RuleCheck ruleBooks={ruleBooks} items={closetItems.filter((i) => selectedItems.includes(i.id))} />
       )}
 
       {/* Occasion */}
