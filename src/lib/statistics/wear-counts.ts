@@ -12,3 +12,6 @@ export function countWears(items: ClothingItem[], logs: Pick<OutfitLog, "items">
   }
   return [...stats.values()].sort((a, b) => b.count - a.count)
 }
+
+/** Names an outfit by its set of items, whatever order they were picked in. */
+export const outfitKey = (log: Pick<OutfitLog, "items">) => (log.items ?? []).map((item) => item.id).sort().join()

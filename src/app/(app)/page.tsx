@@ -4,33 +4,33 @@ import { BarChart2, LogOut, Star } from "lucide-react"
 import { signOutAction } from "@/app/actions/auth"
 import { countOutfitLogs, getOutfitLogs } from "@/lib/db/outfit-logs"
 import { getClothingItems } from "@/lib/db/clothing"
-import { getLaundrySessions } from "@/lib/db/laundry"
+import { getActiveSessionItemIds, getLaundrySessions } from "@/lib/db/laundry"
 import { format, parseISO } from "date-fns"
 import { localDay } from "@/lib/dates"
+import { lastWornLabel, suggest } from "@/lib/statistics/suggestions"
 import { Section } from "@/components/layout/section"
+import type { OutfitLog } from "@/types"
 
 export default async function HomePage() {
-  const [logs, allItems, laundrySessions, loggedThisMonth] = await Promise.all([
+  const [logs, allItems, laundrySessions, atLaundry, loggedThisMonth] = await Promise.all([
     getOutfitLogs(),
     getClothingItems(),
     getLaundrySessions(),
+    getActiveSessionItemIds(),
     countOutfitLogs(`${localDay().slice(0, 7)}-01`),
   ])
   const openLaundry = laundrySessions.filter((s) => s.status !== "completed")
 
-  const yesterday = localDay(1)
-  const yesterdayLog = logs.find((l) => l.worn_date === yesterday)
-
-  // Suggest items worn least in last 14 days
-  const wornIds = new Set(logs.slice(0, 14).flatMap((l) => l.items?.map((i) => i.id) ?? []))
-  const suggestions = allItems.filter((i) => !wornIds.has(i.id)).slice(0, 3)
+  const today = localDay()
+  const yesterdayLog = logs.find((l) => l.worn_date === localDay(1))
+  const { wearAgain, reminders, wornALot } = suggest(allItems, logs, atLaundry)
 
   return (
     <main className="px-4 pt-6 pb-6 space-y-5">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Wardrobe</h1>
-          <p className="text-sm text-muted-foreground">{format(parseISO(localDay()), "EEEE, MMMM d")}</p>
+          <p className="text-sm text-muted-foreground">{format(parseISO(today), "EEEE, MMMM d")}</p>
         </div>
         <div className="flex items-center gap-4 text-muted-foreground">
           <Link href="/statistics" aria-label="Statistics">
@@ -44,34 +44,22 @@ export default async function HomePage() {
         </div>
       </div>
 
-      {/* Yesterday's outfit */}
       <Section title="Yesterday's outfit" href={yesterdayLog ? `/outfit-log/${yesterdayLog.id}` : "/outfit-log/new"}>
         {yesterdayLog ? (
-          <div className="flex items-center gap-3">
-            <div className="w-14 h-16 rounded-xl bg-muted overflow-hidden relative shrink-0">
-              {yesterdayLog.photo_url && (
-                <Image src={yesterdayLog.photo_url} alt="Yesterday" fill className="object-cover" sizes="56px" />
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              {yesterdayLog.occasion && (
-                <p className="text-xs text-muted-foreground capitalize mb-0.5">{yesterdayLog.occasion}</p>
-              )}
-              {(yesterdayLog.items?.length ?? 0) > 0 && (
-                <p className="text-sm truncate">{yesterdayLog.items!.map((i) => i.name).join(", ")}</p>
-              )}
-              {yesterdayLog.rating && (
-                <div className="flex items-center gap-0.5 mt-1">
-                  <Star size={12} className="fill-primary text-primary" />
-                  <span className="text-xs text-muted-foreground">{yesterdayLog.rating}/5</span>
-                </div>
-              )}
-            </div>
-          </div>
+          <OutfitSummary log={yesterdayLog} caption={yesterdayLog.occasion} />
         ) : (
           <p className="text-sm text-muted-foreground">Nothing logged yet</p>
         )}
       </Section>
+
+      {wearAgain && (
+        <Section title="Wear again" href={`/outfit-log/${wearAgain.id}`}>
+          <OutfitSummary
+            log={wearAgain}
+            caption={[wearAgain.occasion, format(parseISO(wearAgain.worn_date), "EEE, MMM d")].filter(Boolean).join(" · ")}
+          />
+        </Section>
+      )}
 
       {/* Outfit streak */}
       <div className="rounded-2xl bg-card border border-border p-4 shadow-[0_2px_12px_rgba(45,38,38,0.06)]">
@@ -94,11 +82,10 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {/* Suggestions */}
-      {suggestions.length > 0 && (
+      {reminders.length > 0 && (
         <Section title="Haven't worn recently" href="/closet">
           <div className="flex gap-2 overflow-x-auto pb-1">
-            {suggestions.map((item) => (
+            {reminders.slice(0, 3).map(({ item, lastWorn }) => (
               <Link key={item.id} href={`/closet/${item.id}`} className="shrink-0">
                 <div className="w-16 h-20 rounded-xl bg-muted overflow-hidden relative">
                   {item.photo_url ? (
@@ -110,11 +97,45 @@ export default async function HomePage() {
                   )}
                 </div>
                 <p className="text-[10px] font-medium mt-1 w-16 truncate">{item.name}</p>
+                <p className="text-[10px] text-muted-foreground w-16 truncate">{lastWornLabel(lastWorn, today)}</p>
               </Link>
             ))}
           </div>
         </Section>
       )}
+
+      {wornALot && (
+        <Section title="Worn a lot lately">
+          <Link href={`/closet/${wornALot.item.id}`} className="block text-sm">
+            <span className="font-medium">{wornALot.item.name}</span>
+            <span className="text-muted-foreground">, in {wornALot.count} of your last {wornALot.of} outfits</span>
+          </Link>
+        </Section>
+      )}
     </main>
+  )
+}
+
+function OutfitSummary({ log, caption }: { log: OutfitLog; caption: string | null }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="w-14 h-16 rounded-xl bg-muted overflow-hidden relative shrink-0">
+        {log.photo_url && (
+          <Image src={log.photo_url} alt={`Outfit of ${format(parseISO(log.worn_date), "MMMM d")}`} fill className="object-cover" sizes="56px" />
+        )}
+      </div>
+      <div className="flex-1 min-w-0">
+        {caption && <p className="text-xs text-muted-foreground capitalize mb-0.5">{caption}</p>}
+        {(log.items?.length ?? 0) > 0 && (
+          <p className="text-sm truncate">{log.items!.map((i) => i.name).join(", ")}</p>
+        )}
+        {log.rating && (
+          <div className="flex items-center gap-0.5 mt-1">
+            <Star size={12} className="fill-primary text-primary" />
+            <span className="text-xs text-muted-foreground">{log.rating}/5</span>
+          </div>
+        )}
+      </div>
+    </div>
   )
 }

@@ -88,3 +88,16 @@ export const logs: OutfitLog[] = outfits
 
 /** The items still out at Bubbles Wash & Fold. */
 export const atLaundry = new Set([2, 4, 5].map((n) => item(n).id))
+
+/** Today's log after taking home's suggestion: the date-night outfit of 2026-12-09 again, picked in another order. */
+export const wornAgainToday: OutfitLog = {
+  id: demoId(2, 15),
+  user_id: demoId(0, 1),
+  worn_date: TODAY,
+  photo_url: null,
+  occasion: "date",
+  rating: 5,
+  notes: null,
+  created_at: `${TODAY}T21:00:00Z`,
+  items: [15, 12, 8].map(item),
+}
