@@ -1,6 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
+import { InLaundryBadge } from "@/components/laundry/in-laundry-badge"
 import type { ClothingItem } from "@/types"
 
 interface Props {
@@ -14,9 +15,7 @@ export function ClothingItemCard({ item, isInLaundry = false }: Props) {
       <div className="relative rounded-2xl bg-card border border-border shadow-[0_2px_12px_rgba(45,38,38,0.06)] overflow-hidden active:scale-[0.98] transition-transform">
         {isInLaundry && (
           <div className="absolute top-2 right-2 z-10">
-            <Badge className="bg-laundry text-white text-[10px] px-2 py-0.5 rounded-full">
-              In Laundry
-            </Badge>
+            <InLaundryBadge />
           </div>
         )}
 

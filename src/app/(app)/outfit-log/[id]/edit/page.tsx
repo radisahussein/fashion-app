@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
-import { getOutfitLog } from "@/lib/db/outfit-logs"
-import { getClothingItems } from "@/lib/db/clothing"
+import { getLogFormOptions, getOutfitLog } from "@/lib/db/outfit-logs"
 import { OutfitLogForm } from "@/components/outfit-log/outfit-log-form"
 
 interface Props {
@@ -11,7 +10,7 @@ interface Props {
 
 export default async function EditOutfitLogPage({ params }: Props) {
   const { id } = await params
-  const [log, closetItems] = await Promise.all([getOutfitLog(id), getClothingItems()])
+  const [log, options] = await Promise.all([getOutfitLog(id), getLogFormOptions()])
   if (!log) notFound()
 
   return (
@@ -22,7 +21,7 @@ export default async function EditOutfitLogPage({ params }: Props) {
         </Link>
         <h1 className="text-xl font-semibold tracking-tight">Edit outfit</h1>
       </div>
-      <OutfitLogForm closetItems={closetItems} log={log} />
+      <OutfitLogForm {...options} log={log} />
     </main>
   )
 }

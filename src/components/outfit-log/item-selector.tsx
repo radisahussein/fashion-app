@@ -4,6 +4,7 @@ import { useState } from "react"
 import Image from "next/image"
 import { Check, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { InLaundryBadge } from "@/components/laundry/in-laundry-badge"
 import { cn } from "@/lib/utils"
 import type { ClothingItem } from "@/types"
 
@@ -11,9 +12,10 @@ interface Props {
   items: ClothingItem[]
   selected: string[]
   onChange: (ids: string[]) => void
+  inLaundry?: string[]
 }
 
-export function ItemSelector({ items, selected, onChange }: Props) {
+export function ItemSelector({ items, selected, onChange, inLaundry = [] }: Props) {
   const [query, setQuery] = useState("")
 
   const filtered = items.filter(
@@ -66,6 +68,7 @@ export function ItemSelector({ items, selected, onChange }: Props) {
                       <span className="text-lg text-muted-foreground/30">{item.category.charAt(0).toUpperCase()}</span>
                     </div>
                   )}
+                  {inLaundry.includes(item.id) && <InLaundryBadge className="absolute top-1 left-1 text-[9px] px-1.5" />}
                   {isSelected && (
                     <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
                       <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">

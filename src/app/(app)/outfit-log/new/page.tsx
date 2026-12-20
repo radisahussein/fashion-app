@@ -1,11 +1,11 @@
 import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
-import { getClothingItems } from "@/lib/db/clothing"
+import { getLogFormOptions } from "@/lib/db/outfit-logs"
 import { OutfitLogForm } from "@/components/outfit-log/outfit-log-form"
 import { localDay } from "@/lib/dates"
 
 export default async function NewOutfitLogPage() {
-  const closetItems = await getClothingItems()
+  const options = await getLogFormOptions()
 
   return (
     <main className="px-4 pt-6">
@@ -15,7 +15,7 @@ export default async function NewOutfitLogPage() {
         </Link>
         <h1 className="text-xl font-semibold tracking-tight">Log outfit</h1>
       </div>
-      <OutfitLogForm closetItems={closetItems} defaultDate={localDay()} />
+      <OutfitLogForm {...options} defaultDate={localDay()} />
     </main>
   )
 }

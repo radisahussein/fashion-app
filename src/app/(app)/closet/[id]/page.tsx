@@ -3,6 +3,8 @@ import Link from "next/link"
 import Image from "next/image"
 import { ChevronLeft, Pencil } from "lucide-react"
 import { getClothingItem } from "@/lib/db/clothing"
+import { getActiveSessionItemIds } from "@/lib/db/laundry"
+import { InLaundryBadge } from "@/components/laundry/in-laundry-badge"
 import { Badge } from "@/components/ui/badge"
 import { DeleteButton } from "@/components/ui/delete-button"
 import { deleteClothingItemAction } from "@/app/actions/clothing"
@@ -13,7 +15,7 @@ interface Props {
 
 export default async function ClothingItemPage({ params }: Props) {
   const { id } = await params
-  const item = await getClothingItem(id)
+  const [item, laundryIds] = await Promise.all([getClothingItem(id), getActiveSessionItemIds()])
   if (!item) notFound()
 
   return (
@@ -48,7 +50,10 @@ export default async function ClothingItemPage({ params }: Props) {
         <div className="space-y-4">
           <div>
             <h1 className="text-xl font-semibold">{item.name}</h1>
-            <p className="text-sm text-muted-foreground capitalize">{item.category}</p>
+            <div className="flex items-center gap-2">
+              <p className="text-sm text-muted-foreground capitalize">{item.category}</p>
+              {laundryIds.has(item.id) && <InLaundryBadge />}
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-2">

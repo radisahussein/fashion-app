@@ -16,11 +16,12 @@ import type { ClothingItem, OutfitLog } from "@/types"
 
 interface Props {
   closetItems: ClothingItem[]
+  inLaundry: string[]
   log?: OutfitLog
   defaultDate?: string
 }
 
-export function OutfitLogForm({ closetItems, log, defaultDate }: Props) {
+export function OutfitLogForm({ closetItems, inLaundry, log, defaultDate }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [photo, setPhoto] = useState<File | null>() // undefined: photo unchanged
@@ -89,7 +90,7 @@ export function OutfitLogForm({ closetItems, log, defaultDate }: Props) {
       {closetItems.length > 0 && (
         <div className="space-y-1.5">
           <Label className="text-sm font-medium">Items worn</Label>
-          <ItemSelector items={closetItems} selected={selectedItems} onChange={setSelectedItems} />
+          <ItemSelector items={closetItems} selected={selectedItems} onChange={setSelectedItems} inLaundry={inLaundry} />
         </div>
       )}
 
