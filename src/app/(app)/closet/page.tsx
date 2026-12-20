@@ -2,10 +2,20 @@ import Link from "next/link"
 import { Plus } from "lucide-react"
 import { getClothingItems } from "@/lib/db/clothing"
 import { getActiveSessionItemIds } from "@/lib/db/laundry"
+import { CATEGORIES } from "@/lib/schemas/clothing"
 import { ClothingItemCard } from "@/components/closet/clothing-item-card"
+import { cn } from "@/lib/utils"
+import type { ClothingItem } from "@/types"
 
-export default async function ClosetPage() {
+interface Props {
+  searchParams: Promise<{ category?: string }>
+}
+
+export default async function ClosetPage({ searchParams }: Props) {
+  const { category } = await searchParams
+  const active = CATEGORIES.find((c) => c === category)
   const [items, laundryIds] = await Promise.all([getClothingItems(), getActiveSessionItemIds()])
+  const shown = active ? items.filter((item) => item.category === active) : items
 
   return (
     <main className="px-4 pt-6 pb-6">
@@ -36,12 +46,45 @@ export default async function ClosetPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
-          {items.map((item) => (
-            <ClothingItemCard key={item.id} item={item} isInLaundry={laundryIds.has(item.id)} />
-          ))}
-        </div>
+        <>
+          <CategoryFilter items={items} active={active} />
+          <div className="grid grid-cols-2 gap-3">
+            {shown.map((item) => (
+              <ClothingItemCard key={item.id} item={item} isInLaundry={laundryIds.has(item.id)} />
+            ))}
+          </div>
+        </>
       )}
     </main>
+  )
+}
+
+function CategoryFilter({ items, active }: { items: ClothingItem[]; active?: string }) {
+  const chips = [
+    { label: "All", href: "/closet", count: items.length, on: !active },
+    ...CATEGORIES.map((c) => ({
+      label: c,
+      href: `/closet?category=${c}`,
+      count: items.filter((item) => item.category === c).length,
+      on: active === c,
+    })),
+  ].filter((chip) => chip.count > 0 || chip.on)
+
+  return (
+    <nav aria-label="Filter by category" className="flex gap-2 overflow-x-auto pb-1 mb-4 -mx-4 px-4">
+      {chips.map((chip) => (
+        <Link
+          key={chip.label}
+          href={chip.href}
+          aria-current={chip.on ? "page" : undefined}
+          className={cn(
+            "shrink-0 text-xs px-3 py-1.5 rounded-full border capitalize transition-colors",
+            chip.on ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground"
+          )}
+        >
+          {chip.label} <span className="opacity-70">{chip.count}</span>
+        </Link>
+      ))}
+    </nav>
   )
 }
