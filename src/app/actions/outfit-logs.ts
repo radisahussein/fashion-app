@@ -11,31 +11,33 @@ import { photoChange } from "@/lib/db/photos"
 
 const DATE_TAKEN = { error: { worn_date: ["You already logged an outfit for this date"] } }
 
-export async function createOutfitLogAction(formData: FormData) {
-  const itemIds = formData.getAll("item_ids") as string[]
-
-  const raw = {
+function parseLog(formData: FormData) {
+  return outfitLogSchema.safeParse({
     worn_date: formData.get("worn_date"),
     occasion: formData.get("occasion") || undefined,
     rating: formData.get("rating") ? Number(formData.get("rating")) : undefined,
     notes: formData.get("notes") || undefined,
-  }
+  })
+}
 
-  const parsed = outfitLogSchema.safeParse(raw)
-  if (!parsed.success) {
-    return { error: parsed.error.flatten().fieldErrors }
+type ParsedLog = NonNullable<ReturnType<typeof parseLog>["data"]>
+
+function logFields(data: ParsedLog) {
+  return {
+    worn_date: data.worn_date,
+    occasion: data.occasion || null,
+    rating: data.rating ?? null,
+    notes: data.notes || null,
   }
+}
+
+export async function createOutfitLogAction(formData: FormData) {
+  const parsed = parseLog(formData)
+  if (!parsed.success) return { error: parsed.error.flatten().fieldErrors }
 
   const log = await createOutfitLog(
-    {
-      worn_date: parsed.data.worn_date,
-      occasion: parsed.data.occasion || null,
-      rating: parsed.data.rating ?? null,
-      notes: parsed.data.notes || null,
-      photo_url: null,
-      ...(await photoChange(formData, "outfit-photos")),
-    },
-    itemIds
+    { ...logFields(parsed.data), photo_url: null, ...(await photoChange(formData, "outfit-photos")) },
+    formData.getAll("item_ids") as string[]
   )
   if (!log) return DATE_TAKEN
 
@@ -45,30 +47,13 @@ export async function createOutfitLogAction(formData: FormData) {
 }
 
 export async function updateOutfitLogAction(id: string, formData: FormData) {
-  const itemIds = formData.getAll("item_ids") as string[]
-
-  const raw = {
-    worn_date: formData.get("worn_date"),
-    occasion: formData.get("occasion") || undefined,
-    rating: formData.get("rating") ? Number(formData.get("rating")) : undefined,
-    notes: formData.get("notes") || undefined,
-  }
-
-  const parsed = outfitLogSchema.safeParse(raw)
-  if (!parsed.success) {
-    return { error: parsed.error.flatten().fieldErrors }
-  }
+  const parsed = parseLog(formData)
+  if (!parsed.success) return { error: parsed.error.flatten().fieldErrors }
 
   const log = await updateOutfitLog(
     id,
-    {
-      worn_date: parsed.data.worn_date,
-      occasion: parsed.data.occasion || null,
-      rating: parsed.data.rating ?? null,
-      notes: parsed.data.notes || null,
-      ...(await photoChange(formData, "outfit-photos")),
-    },
-    itemIds
+    { ...logFields(parsed.data), ...(await photoChange(formData, "outfit-photos")) },
+    formData.getAll("item_ids") as string[]
   )
   if (!log) return DATE_TAKEN
 

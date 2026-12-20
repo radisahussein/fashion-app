@@ -9,8 +9,8 @@ import {
 } from "@/lib/db/clothing"
 import { photoChange } from "@/lib/db/photos"
 
-export async function createClothingItemAction(formData: FormData) {
-  const raw = {
+function parseItem(formData: FormData) {
+  return clothingItemSchema.safeParse({
     name: formData.get("name"),
     category: formData.get("category"),
     colors: formData.getAll("colors"),
@@ -19,20 +19,28 @@ export async function createClothingItemAction(formData: FormData) {
     date_purchased: formData.get("date_purchased") || undefined,
     notes: formData.get("notes") || undefined,
     is_active: true,
-  }
+  })
+}
 
-  const parsed = clothingItemSchema.safeParse(raw)
-  if (!parsed.success) {
-    return { error: parsed.error.flatten().fieldErrors }
+type ParsedItem = NonNullable<ReturnType<typeof parseItem>["data"]>
+
+function itemFields(data: ParsedItem) {
+  return {
+    ...data,
+    is_active: data.is_active ?? true,
+    brand: data.brand || null,
+    size: data.size || null,
+    date_purchased: data.date_purchased || null,
+    notes: data.notes || null,
   }
+}
+
+export async function createClothingItemAction(formData: FormData) {
+  const parsed = parseItem(formData)
+  if (!parsed.success) return { error: parsed.error.flatten().fieldErrors }
 
   const item = await createClothingItem({
-    ...parsed.data,
-    is_active: parsed.data.is_active ?? true,
-    brand: parsed.data.brand || null,
-    size: parsed.data.size || null,
-    date_purchased: parsed.data.date_purchased || null,
-    notes: parsed.data.notes || null,
+    ...itemFields(parsed.data),
     photo_url: null,
     ...(await photoChange(formData, "clothing-photos")),
   })
@@ -42,29 +50,11 @@ export async function createClothingItemAction(formData: FormData) {
 }
 
 export async function updateClothingItemAction(id: string, formData: FormData) {
-  const raw = {
-    name: formData.get("name"),
-    category: formData.get("category"),
-    colors: formData.getAll("colors"),
-    brand: formData.get("brand") || undefined,
-    size: formData.get("size") || undefined,
-    date_purchased: formData.get("date_purchased") || undefined,
-    notes: formData.get("notes") || undefined,
-    is_active: true,
-  }
-
-  const parsed = clothingItemSchema.safeParse(raw)
-  if (!parsed.success) {
-    return { error: parsed.error.flatten().fieldErrors }
-  }
+  const parsed = parseItem(formData)
+  if (!parsed.success) return { error: parsed.error.flatten().fieldErrors }
 
   await updateClothingItem(id, {
-    ...parsed.data,
-    is_active: parsed.data.is_active ?? true,
-    brand: parsed.data.brand || null,
-    size: parsed.data.size || null,
-    date_purchased: parsed.data.date_purchased || null,
-    notes: parsed.data.notes || null,
+    ...itemFields(parsed.data),
     ...(await photoChange(formData, "clothing-photos")),
   })
 
