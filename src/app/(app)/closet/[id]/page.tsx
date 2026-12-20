@@ -66,7 +66,7 @@ export default async function ClothingItemPage({ params }: Props) {
 
           <div className="rounded-2xl border border-border divide-y divide-border">
             {item.brand && (
-              <Row label="Brand" value={item.brand} />
+              <Row label="Brand or store" value={item.brand} />
             )}
             {item.size && (
               <Row label="Size" value={item.size} />

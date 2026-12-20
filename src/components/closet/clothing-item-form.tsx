@@ -130,7 +130,7 @@ export function ClothingItemForm({ item }: Props) {
 
       {/* Brand */}
       <div className="space-y-1.5">
-        <Label htmlFor="brand" className="text-sm font-medium">Brand</Label>
+        <Label htmlFor="brand" className="text-sm font-medium">Brand or store</Label>
         <Input id="brand" {...register("brand")} name="brand" placeholder="Uniqlo" className="rounded-xl" />
       </div>
 
