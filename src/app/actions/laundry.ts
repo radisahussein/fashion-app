@@ -1,12 +1,13 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createLaundrySession, updateReturnedItems, deleteLaundrySession } from "@/lib/db/laundry"
+import { createLaundrySession, saveReturns, deleteLaundrySession, type Returns } from "@/lib/db/laundry"
 
 export async function createLaundrySessionAction(formData: FormData) {
   try {
     const location_name = formData.get("location_name") as string
     const start_date = formData.get("start_date") as string
+    const end_date = (formData.get("end_date") as string) || null
     const priceRaw = formData.get("price") as string
     const weightRaw = formData.get("weight_kg") as string
     const notes = (formData.get("notes") as string) || null
@@ -14,12 +15,13 @@ export async function createLaundrySessionAction(formData: FormData) {
 
     if (!location_name?.trim()) return { error: "Location name is required" }
     if (!start_date) return { error: "Start date is required" }
+    if (end_date && end_date < start_date) return { error: "Pickup date can't be before drop-off" }
 
     const price = priceRaw ? parseFloat(priceRaw) : null
     const weight_kg = weightRaw ? parseFloat(weightRaw) : null
 
     const session = await createLaundrySession(
-      { location_name: location_name.trim(), start_date, price, weight_kg, notes },
+      { location_name: location_name.trim(), start_date, end_date, price, weight_kg, notes },
       itemIds
     )
     revalidatePath("/laundry")
@@ -30,15 +32,15 @@ export async function createLaundrySessionAction(formData: FormData) {
   }
 }
 
-export async function updateReturnedItemsAction(sessionId: string, returnedIds: string[]) {
+export async function saveReturnsAction(sessionId: string, returns: Returns) {
   try {
-    await updateReturnedItems(sessionId, returnedIds)
+    await saveReturns(sessionId, returns)
     revalidatePath(`/laundry/${sessionId}`)
     revalidatePath("/laundry")
     revalidatePath("/closet")
     return { ok: true }
   } catch {
-    return { error: "Failed to update returned items" }
+    return { error: "Failed to save returned items" }
   }
 }
 

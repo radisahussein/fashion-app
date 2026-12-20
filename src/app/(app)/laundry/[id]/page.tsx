@@ -3,15 +3,10 @@ import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
 import { format, parseISO } from "date-fns"
 import { getLaundrySession } from "@/lib/db/laundry"
+import { STATUS_LABEL } from "@/lib/laundry/status"
 import { ReturnChecklist } from "@/components/laundry/return-checklist"
 import { DeleteButton } from "@/components/ui/delete-button"
 import { deleteLaundrySessionAction } from "@/app/actions/laundry"
-
-const STATUS_LABEL: Record<string, string> = {
-  ongoing: "Ongoing",
-  completed: "Returned",
-  partial: "Partial",
-}
 
 interface Props {
   params: Promise<{ id: string }>
@@ -54,7 +49,7 @@ export default async function LaundrySessionPage({ params }: Props) {
         {session.price != null && (
           <div className="flex justify-between px-4 py-3 text-sm">
             <span className="text-muted-foreground">Price</span>
-            <span className="font-medium">${session.price.toFixed(2)}</span>
+            <span className="font-medium">{formatPrice(session.price)}</span>
           </div>
         )}
         {session.weight_kg != null && (
@@ -77,4 +72,9 @@ export default async function LaundrySessionPage({ params }: Props) {
       </div>
     </main>
   )
+}
+
+// No currency is stored, so the price shows as a plain amount in the reader's number format.
+function formatPrice(price: number) {
+  return new Intl.NumberFormat(undefined, { minimumFractionDigits: Number.isInteger(price) ? 0 : 2 }).format(price)
 }

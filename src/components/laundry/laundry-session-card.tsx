@@ -1,17 +1,12 @@
 import Link from "next/link"
 import { format, parseISO } from "date-fns"
+import { STATUS_LABEL } from "@/lib/laundry/status"
 import type { LaundrySession } from "@/types"
 
 const STATUS_STYLES: Record<string, string> = {
   ongoing: "border-l-[3px] border-l-laundry",
   completed: "border-l-[3px] border-l-secondary",
   partial: "border-l-[3px] border-l-destructive",
-}
-
-const STATUS_LABEL: Record<string, string> = {
-  ongoing: "Ongoing",
-  completed: "Returned",
-  partial: "Partial",
 }
 
 interface Props {

@@ -1,8 +1,16 @@
 import type { LaundryStatus } from "@/types"
 
-/** A session is completed when every item is back, partial when some are, ongoing when none are. */
-export function sessionStatus(itemIds: string[], returnedIds: string[]): LaundryStatus {
-  const back = itemIds.filter((id) => returnedIds.includes(id)).length
-  if (back === itemIds.length) return "completed"
-  return back === 0 ? "ongoing" : "partial"
+/**
+ * A session is completed once every item is back. Until then it stays ongoing, and only a session
+ * the person ended with items still out is partial: those items are missing, not just late.
+ */
+export function sessionStatus(itemIds: string[], returnedIds: string[], ended: boolean): LaundryStatus {
+  if (itemIds.every((id) => returnedIds.includes(id))) return "completed"
+  return ended ? "partial" : "ongoing"
+}
+
+export const STATUS_LABEL: Record<LaundryStatus, string> = {
+  ongoing: "Ongoing",
+  completed: "All returned",
+  partial: "Items missing",
 }

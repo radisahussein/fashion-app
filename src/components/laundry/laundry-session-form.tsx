@@ -51,16 +51,22 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
         />
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="start_date" className="text-sm font-medium">Drop-off date *</Label>
-        <Input
-          id="start_date"
-          name="start_date"
-          type="date"
-          defaultValue={today}
-          className="rounded-xl"
-          required
-        />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="start_date" className="text-sm font-medium">Drop-off date *</Label>
+          <Input
+            id="start_date"
+            name="start_date"
+            type="date"
+            defaultValue={today}
+            className="rounded-xl"
+            required
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="end_date" className="text-sm font-medium">Pickup date</Label>
+          <Input id="end_date" name="end_date" type="date" className="rounded-xl" />
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">

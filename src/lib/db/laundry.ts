@@ -45,6 +45,7 @@ export async function createLaundrySession(
   input: {
     location_name: string
     start_date: string
+    end_date: string | null
     price: number | null
     weight_kg: number | null
     notes: string | null
@@ -72,24 +73,34 @@ export async function createLaundrySession(
   return getLaundrySession(session.id) as Promise<LaundrySession>
 }
 
-export async function updateReturnedItems(sessionId: string, returnedIds: string[]): Promise<void> {
+export interface Returns {
+  returnedIds: string[]
+  notes: Record<string, string> // condition note by clothing item id
+  end: boolean
+}
+
+/** Saves which items came back and in what condition; `end` takes stock and closes the session. */
+export async function saveReturns(sessionId: string, { returnedIds, notes, end }: Returns): Promise<void> {
   const supabase = await createClient()
   const session = await getLaundrySession(sessionId)
   if (!session) throw new Error("Session not found")
 
-  const results = await Promise.all([
-    supabase.from("laundry_items").update({ returned: true }).eq("session_id", sessionId).in("clothing_item_id", returnedIds),
-    supabase.from("laundry_items").update({ returned: false }).eq("session_id", sessionId).not("clothing_item_id", "in", `(${returnedIds.join(",")})`),
-  ])
-  const failed = results.find((r) => r.error)
-  if (failed) throw failed.error
-
-  const status = sessionStatus((session.items ?? []).map((i) => i.clothing_item_id), returnedIds)
-  const { error } = await supabase
-    .from("laundry_sessions")
-    .update({ status, end_date: status === "completed" ? localDay() : null })
-    .eq("id", sessionId)
+  const items = session.items ?? []
+  const rows = items.map(({ id, clothing_item_id }) => ({
+    id,
+    session_id: sessionId,
+    clothing_item_id,
+    returned: returnedIds.includes(clothing_item_id),
+    condition_note: notes[clothing_item_id]?.trim() || null,
+  }))
+  const { error } = await supabase.from("laundry_items").upsert(rows)
   if (error) throw error
+
+  const ended = end || session.status !== "ongoing"
+  const status = sessionStatus(items.map((i) => i.clothing_item_id), returnedIds, ended)
+  const end_date = session.end_date ?? (status === "ongoing" ? null : localDay())
+  const { error: statusError } = await supabase.from("laundry_sessions").update({ status, end_date }).eq("id", sessionId)
+  if (statusError) throw statusError
 }
 
 export async function deleteLaundrySession(id: string): Promise<void> {
