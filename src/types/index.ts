@@ -101,4 +101,3 @@ export interface LaundrySession {
   items?: LaundryItem[]
 }
 
-export type CreateLaundrySession = Pick<LaundrySession, "location_name" | "start_date" | "price" | "weight_kg" | "notes">

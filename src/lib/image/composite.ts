@@ -4,13 +4,6 @@ const TILE_SIZE = 400
 const GAP = 8
 const BG_COLOR = { r: 250, g: 247, b: 244, alpha: 1 } // warm ivory
 
-interface CompositeInput {
-  photoUrl: string
-  index: number
-  cols: number
-  rows: number
-}
-
 async function fetchImage(url: string): Promise<Buffer> {
   const res = await fetch(url)
   if (!res.ok) throw new Error(`Failed to fetch image: ${url}`)
@@ -37,15 +30,9 @@ export async function buildComposite(photoUrls: string[]): Promise<Buffer> {
   const canvasW = cols * TILE_SIZE + (cols + 1) * GAP
   const canvasH = rows * tileH + (rows + 1) * GAP
 
-  // Fetch + resize all tiles in parallel
-  const tiles = await Promise.all(
-    urls.map(async (url, i): Promise<CompositeInput> => ({ photoUrl: url, index: i, cols, rows }))
-  )
-
   const compositeOps = await Promise.all(
-    tiles.map(async ({ photoUrl, index }) => {
-      const raw = await fetchImage(photoUrl)
-      const tile = await resizeTile(raw)
+    urls.map(async (url, index) => {
+      const tile = await resizeTile(await fetchImage(url))
       const col = index % cols
       const row = Math.floor(index / cols)
       return {
