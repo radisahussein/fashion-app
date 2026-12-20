@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { replaceItems } from "@/lib/db/item-links"
-import type { OutfitLog, CreateOutfitLog } from "@/types"
+import type { ClothingItem, OutfitLog, CreateOutfitLog } from "@/types"
 
 export async function getOutfitLogs(limit?: number): Promise<OutfitLog[]> {
   const supabase = await createClient()
@@ -87,11 +87,8 @@ export async function deleteOutfitLog(id: string): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function normalizeLog(raw: any): OutfitLog {
-  const { items, ...rest } = raw
-  return {
-    ...rest,
-    items: (items ?? []).map((i: { clothing_item: unknown }) => i.clothing_item),
-  }
+type OutfitLogRow = Omit<OutfitLog, "items"> & { items: { clothing_item: ClothingItem }[] | null }
+
+function normalizeLog({ items, ...rest }: OutfitLogRow): OutfitLog {
+  return { ...rest, items: (items ?? []).map((i) => i.clothing_item) }
 }

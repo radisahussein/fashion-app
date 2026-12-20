@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { replaceItems } from "@/lib/db/item-links"
-import type { Lookbook, CreateLookbook, UpdateLookbook } from "@/types"
+import type { ClothingItem, Lookbook, CreateLookbook, UpdateLookbook } from "@/types"
 
 function linkItems(lookbookId: string, itemIds: string[]) {
   const rows = itemIds.map((clothing_item_id, layer_order) => ({ clothing_item_id, layer_order }))
@@ -75,13 +75,11 @@ export async function deleteLookbook(id: string): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function normalizeEntry(raw: any): Lookbook {
-  const { items, ...rest } = raw
+type LookbookRow = Omit<Lookbook, "items"> & { items: { layer_order: number; clothing_item: ClothingItem }[] | null }
+
+function normalizeEntry({ items, ...rest }: LookbookRow): Lookbook {
   return {
     ...rest,
-    items: (items ?? [])
-      .sort((a: any, b: any) => a.layer_order - b.layer_order)
-      .map((i: any) => i.clothing_item),
+    items: (items ?? []).sort((a, b) => a.layer_order - b.layer_order).map((i) => i.clothing_item),
   }
 }

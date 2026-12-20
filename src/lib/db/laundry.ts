@@ -1,32 +1,12 @@
 import { createClient } from "@/lib/supabase/server"
 import { localDay } from "@/lib/dates"
 import { sessionStatus } from "@/lib/laundry/status"
-import type { ClothingItem, LaundrySession, LaundryItem, LaundryStatus } from "@/types"
+import type { LaundrySession, LaundryItem } from "@/types"
 
-function normalizeSession(row: Record<string, unknown>): LaundrySession {
-  const rawItems = (row.laundry_items as Record<string, unknown>[] | null) ?? []
-  const items: LaundryItem[] = rawItems.map((li) => ({
-    id: li.id as string,
-    session_id: li.session_id as string,
-    clothing_item_id: li.clothing_item_id as string,
-    returned: li.returned as boolean,
-    condition_note: (li.condition_note as string | null) ?? null,
-    clothing_item: (li.clothing_item as ClothingItem | null) ?? undefined,
-  }))
+type SessionRow = Omit<LaundrySession, "items"> & { laundry_items: LaundryItem[] | null }
 
-  return {
-    id: row.id as string,
-    user_id: row.user_id as string,
-    location_name: row.location_name as string,
-    start_date: row.start_date as string,
-    end_date: (row.end_date as string | null) ?? null,
-    price: (row.price as number | null) ?? null,
-    weight_kg: (row.weight_kg as number | null) ?? null,
-    status: row.status as LaundryStatus,
-    notes: (row.notes as string | null) ?? null,
-    created_at: row.created_at as string,
-    items,
-  }
+function normalizeSession({ laundry_items, ...rest }: SessionRow): LaundrySession {
+  return { ...rest, items: laundry_items ?? [] }
 }
 
 export async function getLaundrySessions(): Promise<LaundrySession[]> {
