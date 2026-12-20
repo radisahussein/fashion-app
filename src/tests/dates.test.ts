@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { localDay } from "@/lib/dates"
+import { localDay, monthParam, shiftMonth } from "@/lib/dates"
 
 describe("localDay", () => {
   afterEach(() => {
@@ -14,5 +14,27 @@ describe("localDay", () => {
 
     expect(localDay(0, sevenThirtyAmDec20)).toBe("2026-12-20")
     expect(localDay(1, sevenThirtyAmDec20)).toBe("2026-12-19")
+  })
+})
+
+// From the PRD's outfit log: "Users can view what they wore historically", one month at a time.
+describe("outfit history months", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("steps across year ends in both directions", () => {
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01")
+    expect(shiftMonth("2027-01", -1)).toBe("2026-12")
+    expect(shiftMonth("2026-03", -1)).toBe("2026-02")
+  })
+
+  it("reads a month from the address, or falls back to this month", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-20T02:00:00Z"), toFake: ["Date"] })
+
+    expect(monthParam("2026-11")).toBe("2026-11")
+    expect(monthParam(undefined)).toBe("2026-12")
+    expect(monthParam("2026-13")).toBe("2026-12")
+    expect(monthParam("november")).toBe("2026-12")
   })
 })

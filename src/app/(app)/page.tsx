@@ -11,7 +11,7 @@ import { Section } from "@/components/layout/section"
 
 export default async function HomePage() {
   const [logs, allItems, laundrySessions, loggedThisMonth] = await Promise.all([
-    getOutfitLogs(14),
+    getOutfitLogs(),
     getClothingItems(),
     getLaundrySessions(),
     countOutfitLogs(`${localDay().slice(0, 7)}-01`),
@@ -22,7 +22,7 @@ export default async function HomePage() {
   const yesterdayLog = logs.find((l) => l.worn_date === yesterday)
 
   // Suggest items worn least in last 14 days
-  const wornIds = new Set(logs.flatMap((l) => l.items?.map((i) => i.id) ?? []))
+  const wornIds = new Set(logs.slice(0, 14).flatMap((l) => l.items?.map((i) => i.id) ?? []))
   const suggestions = allItems.filter((i) => !wornIds.has(i.id)).slice(0, 3)
 
   return (

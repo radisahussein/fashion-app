@@ -1,14 +1,18 @@
 import { createClient } from "@/lib/supabase/server"
 import { replaceItems } from "@/lib/db/item-links"
+import { shiftMonth } from "@/lib/dates"
 import type { ClothingItem, OutfitLog, CreateOutfitLog } from "@/types"
 
-export async function getOutfitLogs(limit?: number): Promise<OutfitLog[]> {
+/** Every log, newest first, or only those worn in `month` (YYYY-MM). */
+export async function getOutfitLogs(month?: string): Promise<OutfitLog[]> {
   const supabase = await createClient()
   const query = supabase
     .from("outfit_logs")
     .select(`*, items:outfit_log_items(clothing_item:clothing_items(*))`)
     .order("worn_date", { ascending: false })
-  const { data, error } = await (limit ? query.limit(limit) : query)
+  const { data, error } = await (month
+    ? query.gte("worn_date", `${month}-01`).lt("worn_date", `${shiftMonth(month, 1)}-01`)
+    : query)
 
   if (error) throw new Error(error.message)
 

@@ -1,11 +1,18 @@
 import Link from "next/link"
 import Image from "next/image"
-import { Plus, Star } from "lucide-react"
+import { ChevronLeft, ChevronRight, Plus, Star } from "lucide-react"
 import { getOutfitLogs } from "@/lib/db/outfit-logs"
+import { localDay, monthParam, shiftMonth } from "@/lib/dates"
 import { format, parseISO } from "date-fns"
 
-export default async function OutfitLogPage() {
-  const logs = await getOutfitLogs(60)
+interface Props {
+  searchParams: Promise<{ month?: string }>
+}
+
+export default async function OutfitLogPage({ searchParams }: Props) {
+  const month = monthParam((await searchParams).month)
+  const logs = await getOutfitLogs(month)
+  const monthName = format(parseISO(`${month}-01`), "MMMM yyyy")
 
   return (
     <main className="px-4 pt-6 pb-6">
@@ -17,10 +24,12 @@ export default async function OutfitLogPage() {
         </Link>
       </div>
 
+      <MonthNav month={month} name={monthName} />
+
       {logs.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
           <p className="text-4xl">📅</p>
-          <p className="text-base font-semibold">No outfits logged yet</p>
+          <p className="text-base font-semibold">Nothing logged in {monthName}</p>
           <p className="text-sm text-muted-foreground max-w-[200px]">Start tracking what you wear each day</p>
           <Link href="/outfit-log/new" className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium">
             <Plus size={16} strokeWidth={1.5} />
@@ -71,5 +80,24 @@ export default async function OutfitLogPage() {
         </div>
       )}
     </main>
+  )
+}
+
+function MonthNav({ month, name }: { month: string; name: string }) {
+  const next = shiftMonth(month, 1)
+  return (
+    <nav aria-label="Month" className="flex items-center justify-between mb-4">
+      <Link href={`/outfit-log?month=${shiftMonth(month, -1)}`} aria-label="Previous month" className="p-1 text-muted-foreground">
+        <ChevronLeft size={18} strokeWidth={1.5} />
+      </Link>
+      <p className="text-sm font-medium">{name}</p>
+      {next <= localDay().slice(0, 7) ? (
+        <Link href={`/outfit-log?month=${next}`} aria-label="Next month" className="p-1 text-muted-foreground">
+          <ChevronRight size={18} strokeWidth={1.5} />
+        </Link>
+      ) : (
+        <span className="w-[26px]" />
+      )}
+    </nav>
   )
 }
