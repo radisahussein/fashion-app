@@ -3,6 +3,7 @@ import Image from "next/image"
 import { BarChart2 } from "lucide-react"
 import { getOutfitStats } from "@/lib/db/statistics"
 import { format, parseISO } from "date-fns"
+import { Section } from "@/components/layout/section"
 
 export default async function StatisticsPage() {
   const stats = await getOutfitStats()
@@ -87,15 +88,6 @@ export default async function StatisticsPage() {
         </div>
       )}
     </main>
-  )
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-2xl bg-card border border-border p-4 shadow-[0_2px_12px_rgba(45,38,38,0.06)] space-y-3">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
-      {children}
-    </div>
   )
 }
 

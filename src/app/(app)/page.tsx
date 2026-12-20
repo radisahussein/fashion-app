@@ -1,11 +1,12 @@
 import Link from "next/link"
 import Image from "next/image"
-import { BarChart2, ChevronRight, Star } from "lucide-react"
+import { BarChart2, Star } from "lucide-react"
 import { countOutfitLogs, getOutfitLogs } from "@/lib/db/outfit-logs"
 import { getClothingItems } from "@/lib/db/clothing"
 import { getLaundrySessions } from "@/lib/db/laundry"
 import { format, parseISO } from "date-fns"
 import { localDay } from "@/lib/dates"
+import { Section } from "@/components/layout/section"
 
 export default async function HomePage() {
   const [logs, allItems, laundrySessions, loggedThisMonth] = await Promise.all([
@@ -107,21 +108,5 @@ export default async function HomePage() {
         </Section>
       )}
     </main>
-  )
-}
-
-function Section({ title, href, children }: { title: string; href?: string; children: React.ReactNode }) {
-  return (
-    <div className="rounded-2xl bg-card border border-border p-4 shadow-[0_2px_12px_rgba(45,38,38,0.06)] space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
-        {href && (
-          <Link href={href} className="text-muted-foreground">
-            <ChevronRight size={14} />
-          </Link>
-        )}
-      </div>
-      {children}
-    </div>
   )
 }
