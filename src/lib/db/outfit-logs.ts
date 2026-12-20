@@ -31,15 +31,6 @@ export async function getLogFormOptions() {
   return { closetItems, inLaundry: [...laundryIds], ruleBooks }
 }
 
-/** How many logs were worn on or after `since` (YYYY-MM-DD), or in all. */
-export async function countOutfitLogs(since?: string): Promise<number> {
-  const supabase = await createClient()
-  const query = supabase.from("outfit_logs").select("id", { count: "exact", head: true })
-  const { count, error } = await (since ? query.gte("worn_date", since) : query)
-  if (error) throw new Error(error.message)
-  return count ?? 0
-}
-
 export async function getOutfitLog(id: string): Promise<OutfitLog | null> {
   const supabase = await createClient()
   const { data, error } = await supabase

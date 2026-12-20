@@ -2,7 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { BarChart2, LogOut, Star } from "lucide-react"
 import { signOutAction } from "@/app/actions/auth"
-import { countOutfitLogs, getOutfitLogs } from "@/lib/db/outfit-logs"
+import { getOutfitLogs } from "@/lib/db/outfit-logs"
 import { getClothingItems } from "@/lib/db/clothing"
 import { getActiveSessionItemIds, getLaundrySessions } from "@/lib/db/laundry"
 import { format, parseISO } from "date-fns"
@@ -12,16 +12,16 @@ import { Section } from "@/components/layout/section"
 import type { OutfitLog } from "@/types"
 
 export default async function HomePage() {
-  const [logs, allItems, laundrySessions, atLaundry, loggedThisMonth] = await Promise.all([
+  const [logs, allItems, laundrySessions, atLaundry] = await Promise.all([
     getOutfitLogs(),
     getClothingItems(),
     getLaundrySessions(),
     getActiveSessionItemIds(),
-    countOutfitLogs(`${localDay().slice(0, 7)}-01`),
   ])
   const openLaundry = laundrySessions.filter((s) => s.status !== "completed")
 
   const today = localDay()
+  const loggedThisMonth = logs.filter((l) => l.worn_date >= `${today.slice(0, 7)}-01`).length
   const yesterdayLog = logs.find((l) => l.worn_date === localDay(1))
   const { wearAgain, reminders, wornALot } = suggest(allItems, logs, atLaundry)
 
