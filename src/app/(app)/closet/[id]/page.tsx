@@ -4,7 +4,8 @@ import Image from "next/image"
 import { ChevronLeft, Pencil } from "lucide-react"
 import { getClothingItem } from "@/lib/db/clothing"
 import { Badge } from "@/components/ui/badge"
-import { DeleteItemButton } from "@/components/closet/delete-item-button"
+import { DeleteButton } from "@/components/ui/delete-button"
+import { deleteClothingItemAction } from "@/app/actions/clothing"
 
 interface Props {
   params: Promise<{ id: string }>
@@ -25,7 +26,7 @@ export default async function ClothingItemPage({ params }: Props) {
           <Link href={`/closet/${id}/edit`} className="text-primary">
             <Pencil size={18} strokeWidth={1.5} />
           </Link>
-          <DeleteItemButton id={id} />
+          <DeleteButton id={id} action={deleteClothingItemAction} confirmText="Remove this item from your closet?" label="Delete item" redirectTo="/closet" />
         </div>
       </div>
 

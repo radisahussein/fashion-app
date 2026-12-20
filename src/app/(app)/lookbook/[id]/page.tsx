@@ -6,7 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { CompositePreview } from "@/components/lookbook/composite-preview"
 import { RequirementViolations } from "@/components/lookbook/requirement-violations"
 import { validateLookbookRequirements } from "@/lib/lookbook/requirements"
-import { DeleteLookbookButton } from "@/components/lookbook/delete-lookbook-button"
+import { DeleteButton } from "@/components/ui/delete-button"
+import { deleteLookbookAction } from "@/app/actions/lookbooks"
 
 interface Props {
   params: Promise<{ id: string }>
@@ -31,7 +32,7 @@ export default async function LookbookDetailPage({ params }: Props) {
           <Link href={`/lookbook/${id}/edit`} className="text-primary">
             <Pencil size={18} strokeWidth={1.5} />
           </Link>
-          <DeleteLookbookButton id={id} />
+          <DeleteButton id={id} action={deleteLookbookAction} confirmText="Delete this lookbook?" label="Delete lookbook" redirectTo="/lookbook" />
         </div>
       </div>
 

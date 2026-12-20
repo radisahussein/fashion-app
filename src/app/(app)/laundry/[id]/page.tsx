@@ -4,7 +4,8 @@ import { ChevronLeft } from "lucide-react"
 import { format, parseISO } from "date-fns"
 import { getLaundrySession } from "@/lib/db/laundry"
 import { ReturnChecklist } from "@/components/laundry/return-checklist"
-import { DeleteSessionButton } from "@/components/laundry/delete-session-button"
+import { DeleteButton } from "@/components/ui/delete-button"
+import { deleteLaundrySessionAction } from "@/app/actions/laundry"
 
 const STATUS_LABEL: Record<string, string> = {
   ongoing: "Ongoing",
@@ -27,7 +28,7 @@ export default async function LaundrySessionPage({ params }: Props) {
         <Link href="/laundry" className="text-muted-foreground">
           <ChevronLeft size={20} strokeWidth={1.5} />
         </Link>
-        <DeleteSessionButton id={id} />
+        <DeleteButton id={id} action={deleteLaundrySessionAction} confirmText="Delete this laundry session?" label="Delete session" redirectTo="/laundry" />
       </div>
 
       <div>

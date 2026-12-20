@@ -4,7 +4,8 @@ import Image from "next/image"
 import { ChevronLeft, Pencil, Star } from "lucide-react"
 import { getOutfitLog } from "@/lib/db/outfit-logs"
 import { Badge } from "@/components/ui/badge"
-import { DeleteLogButton } from "@/components/outfit-log/delete-log-button"
+import { DeleteButton } from "@/components/ui/delete-button"
+import { deleteOutfitLogAction } from "@/app/actions/outfit-logs"
 import { format, parseISO } from "date-fns"
 
 interface Props {
@@ -26,7 +27,7 @@ export default async function OutfitLogDetailPage({ params }: Props) {
           <Link href={`/outfit-log/${id}/edit`} className="text-primary">
             <Pencil size={18} strokeWidth={1.5} />
           </Link>
-          <DeleteLogButton id={id} />
+          <DeleteButton id={id} action={deleteOutfitLogAction} confirmText="Delete this outfit log?" label="Delete log" redirectTo="/outfit-log" />
         </div>
       </div>
 
