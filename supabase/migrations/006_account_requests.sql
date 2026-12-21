@@ -18,3 +18,21 @@ CREATE POLICY "anyone_can_request_an_account"
   FOR INSERT
   TO anon, authenticated
   WITH CHECK (true);
+
+-- The public key can write this table without going through the form, so the database caps it:
+-- past 30 new requests in an hour it refuses more, keeping storage bounded under a flood. A flood can
+-- use up the hour's allowance and turn real visitors away until it passes.
+-- SECURITY DEFINER because visitors have no select policy, so a plain count would always read 0.
+CREATE FUNCTION account_requests_hourly_cap() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+  IF (SELECT count(*) FROM account_requests WHERE created_at > now() - interval '1 hour') >= 30 THEN
+    RAISE EXCEPTION 'Too many account requests this hour' USING ERRCODE = '54000';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER account_requests_hourly_cap
+  BEFORE INSERT ON account_requests
+  FOR EACH ROW EXECUTE FUNCTION account_requests_hourly_cap();

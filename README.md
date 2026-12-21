@@ -81,7 +81,7 @@ The app runs on Vercel's free plan with a free Supabase project.
 3. **Import the repository on Vercel** and set three environment variables:
    - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, from the project's API settings.
    - `NEXT_PUBLIC_TIME_ZONE`, an IANA zone such as `Asia/Singapore`. It decides what "today" means. Vercel runs in UTC, so without it a late-evening log lands on the wrong day.
-4. **Read the account requests.** Signed-out visitors land on `/welcome`, which has a form that adds a row to the `account_requests` table. Read it in the Table editor and add each person under Authentication, Users. Visitors can add a row but never read one. To add a bot check, create a Cloudflare Turnstile widget and set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`; the form works without them.
+4. **Read the account requests.** Signed-out visitors land on `/welcome`, which has a form that adds a row to the `account_requests` table. Read it in the Table editor and add each person under Authentication, Users. Visitors can add a row but never read one, and the database refuses more than 30 new requests in an hour. To add a bot check, create a Cloudflare Turnstile widget and set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`; the form works without them.
 5. **Add it to the home screen.** On an iPhone, open the site in Safari and choose Share, Add to Home Screen.
 
 Photos are stored in three public buckets under random file names, so anyone holding a photo's link can open it. Row-level security still limits who can list, write or delete.
