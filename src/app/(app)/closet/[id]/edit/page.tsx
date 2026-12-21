@@ -13,7 +13,7 @@ export default async function EditClothingItemPage({ params }: Props) {
   if (!item) notFound()
 
   return (
-    <main className="mx-auto max-w-form">
+    <main className="max-w-form">
       <PageHeader title="Edit item" back={{ href: `/closet/${id}`, label: item.name }} />
       <ClothingItemForm item={item} />
     </main>

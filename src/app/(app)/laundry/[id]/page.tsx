@@ -24,7 +24,7 @@ export default async function LaundrySessionPage({ params }: Props) {
   ].filter((fact): fact is [string, string] => Boolean(fact[1]))
 
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <PageHeader title={session.location_name} back={{ href: "/laundry", label: "Laundry" }}>
         <div className="mt-2">
           <LaundryStatus session={session} />

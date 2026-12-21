@@ -2,7 +2,7 @@ import { GridSkeleton, HeaderSkeleton, Skeleton } from "@/components/ui/skeleton
 
 export default function ClosetLoading() {
   return (
-    <main className="mx-auto max-w-grid">
+    <main className="max-w-grid">
       <HeaderSkeleton />
       <div className="mb-4 flex gap-2 overflow-hidden py-2">
         {Array.from({ length: 5 }, (_, i) => (

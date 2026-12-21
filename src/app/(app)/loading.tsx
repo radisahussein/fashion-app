@@ -2,7 +2,7 @@ import { HeaderSkeleton, Skeleton } from "@/components/ui/skeleton"
 
 export default function HomeLoading() {
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <HeaderSkeleton />
       <div className="space-y-8">
         <div className="grid grid-cols-[2fr_3fr] items-center gap-4 md:grid-cols-[5fr_7fr] md:gap-x-6">

@@ -9,7 +9,7 @@ export default async function NewLaundryPage() {
   const availableItems = allItems.filter((i) => !activeIds.has(i.id))
 
   return (
-    <main className="mx-auto max-w-form">
+    <main className="max-w-form">
       <PageHeader title="New session" back={{ href: "/laundry", label: "Laundry" }} />
       <LaundrySessionForm availableItems={availableItems} today={localDay()} />
     </main>

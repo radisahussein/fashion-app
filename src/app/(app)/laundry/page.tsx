@@ -11,7 +11,7 @@ export default async function LaundryPage() {
   const sessions = await getLaundrySessions()
 
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <PageHeader
         title="Laundry"
         action={

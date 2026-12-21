@@ -8,7 +8,7 @@ export default async function NewOutfitLogPage() {
   const [options, todayLogId] = await Promise.all([getLogFormOptions(), getLogIdOn(today)])
 
   return (
-    <main className="mx-auto max-w-form">
+    <main className="max-w-form">
       <PageHeader title="Log outfit" back={{ href: "/outfit-log", label: "Log" }} />
       <OutfitLogForm {...options} today={today} todayLogId={todayLogId} />
     </main>

@@ -23,7 +23,7 @@ export default async function OutfitLogDetailPage({ params }: Props) {
   const items = log.items ?? []
 
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <PageHeader
         title={formatDay(log.worn_date, "long")}
         back={{ href: "/outfit-log", label: "Log" }}

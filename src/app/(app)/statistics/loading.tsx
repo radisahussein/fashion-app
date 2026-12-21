@@ -2,7 +2,7 @@ import { HeaderSkeleton, ListSkeleton, Skeleton } from "@/components/ui/skeleton
 
 export default function StatisticsLoading() {
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <HeaderSkeleton />
       <div className="space-y-8">
         <div className="space-y-4">

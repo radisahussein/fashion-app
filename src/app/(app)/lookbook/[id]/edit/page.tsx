@@ -14,7 +14,7 @@ export default async function EditLookbookPage({ params }: Props) {
   if (!lookbook) notFound()
 
   return (
-    <main className="mx-auto max-w-form">
+    <main className="max-w-form">
       <PageHeader title="Edit lookbook" back={{ href: `/lookbook/${id}`, label: lookbook.name }} />
       <LookbookForm closetItems={closetItems} lookbook={lookbook} />
     </main>

@@ -14,7 +14,7 @@ export default async function EditOutfitLogPage({ params }: Props) {
   if (!log) notFound()
 
   return (
-    <main className="mx-auto max-w-form">
+    <main className="max-w-form">
       <PageHeader title="Edit outfit" back={{ href: `/outfit-log/${id}`, label: formatDay(log.worn_date) }} />
       <OutfitLogForm {...options} log={log} today={localDay()} />
     </main>

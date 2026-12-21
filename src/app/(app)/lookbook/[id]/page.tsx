@@ -25,7 +25,7 @@ export default async function LookbookDetailPage({ params }: Props) {
   const rules = checkRules(items, lookbook.requirements)
 
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <PageHeader
         title={lookbook.name}
         back={{ href: "/lookbook", label: "Lookbook" }}

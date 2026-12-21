@@ -6,7 +6,7 @@ export default async function NewLookbookPage() {
   const closetItems = await getClothingItems()
 
   return (
-    <main className="mx-auto max-w-form">
+    <main className="max-w-form">
       <PageHeader title="New lookbook" back={{ href: "/lookbook", label: "Lookbook" }} />
       <LookbookForm closetItems={closetItems} />
     </main>

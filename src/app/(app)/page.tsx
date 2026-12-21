@@ -35,7 +35,7 @@ export default async function HomePage() {
   const { wearAgain, reminders, wornALot } = suggest(allItems, logs, atLaundry)
 
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <PageHeader title="Today" action={<AccountButton email={email} />}>
         <p className="mt-1 text-body text-ink-2">{formatDay(today, "long")}</p>
       </PageHeader>

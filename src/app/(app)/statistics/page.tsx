@@ -17,7 +17,7 @@ export default async function StatisticsPage() {
 
   if (stats.totalLogs === 0) {
     return (
-      <main className="mx-auto max-w-list">
+      <main className="max-w-list">
         <PageHeader title="Statistics" />
         <EmptyState
           icon={ChartColumn}
@@ -37,7 +37,7 @@ export default async function StatisticsPage() {
 
   const max = stats.categoryBreakdown[0]?.count ?? 0
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <PageHeader title="Statistics" />
 
       <div className="space-y-8">

@@ -26,7 +26,7 @@ export default async function ClothingItemPage({ params }: Props) {
   ].filter((fact): fact is [string, string] => Boolean(fact[1]))
 
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <PageHeader
         title={item.name}
         back={{ href: "/closet", label: "Closet" }}

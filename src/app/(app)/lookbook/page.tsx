@@ -10,7 +10,7 @@ export default async function LookbookPage() {
   const lookbooks = await getLookbooks()
 
   return (
-    <main className="mx-auto max-w-grid">
+    <main className="max-w-grid">
       <PageHeader
         title="Lookbook"
         action={

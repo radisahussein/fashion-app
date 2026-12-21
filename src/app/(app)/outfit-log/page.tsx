@@ -21,7 +21,7 @@ export default async function OutfitLogPage({ searchParams }: Props) {
   const monthName = format(parseISO(`${month}-01`), "MMMM yyyy")
 
   return (
-    <main className="mx-auto max-w-list">
+    <main className="max-w-list">
       <PageHeader
         title="Log"
         action={

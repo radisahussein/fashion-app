@@ -22,7 +22,7 @@ export default async function ClosetPage({ searchParams }: Props) {
   const shown = active ? items.filter((item) => item.category === active) : items
 
   return (
-    <main className="mx-auto max-w-grid">
+    <main className="max-w-grid">
       <PageHeader
         title="Closet"
         action={
