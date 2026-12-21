@@ -9,8 +9,10 @@ export function sessionStatus(itemIds: string[], returnedIds: string[], ended: b
   return ended ? "partial" : "ongoing"
 }
 
-export const STATUS_LABEL: Record<LaundryStatus, string> = {
-  ongoing: "Ongoing",
-  completed: "All returned",
-  partial: "Items missing",
+/** What a session's status chip says: "1 of 3 back" while open, then "All back" or "2 missing". */
+export function statusText(status: LaundryStatus, items: { returned: boolean }[]): string {
+  const back = items.filter((item) => item.returned).length
+  if (status === "completed") return "All back"
+  if (status === "partial") return `${items.length - back} missing`
+  return `${back} of ${items.length} back`
 }

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { localDay, monthParam, shiftMonth } from "@/lib/dates"
+import { formatDay, localDay, monthParam, shiftMonth } from "@/lib/dates"
 
 describe("localDay", () => {
   afterEach(() => {
@@ -36,5 +36,14 @@ describe("outfit history months", () => {
     expect(monthParam(undefined)).toBe("2026-12")
     expect(monthParam("2026-13")).toBe("2026-12")
     expect(monthParam("november")).toBe("2026-12")
+  })
+})
+
+// The design: every date reads with a month name, never as 12/18/2026.
+describe("formatDay", () => {
+  it("writes a day short, long or with its year", () => {
+    expect(formatDay("2026-12-18")).toBe("Fri 18 Dec")
+    expect(formatDay("2026-12-21", "long")).toBe("Monday 21 December")
+    expect(formatDay("2025-05-02", "year")).toBe("2 May 2025")
   })
 })
