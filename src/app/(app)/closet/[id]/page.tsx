@@ -59,6 +59,7 @@ export default async function ClothingItemPage({ params }: Props) {
             action={deleteClothingItemAction}
             label="Delete item"
             question="Delete this item?"
+            description="It also comes out of every outfit, lookbook and laundry session it is in. This can't be undone."
             done="Item deleted"
             redirectTo="/closet"
           />
