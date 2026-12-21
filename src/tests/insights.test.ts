@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { colorInsight, occasionInsight } from "@/lib/statistics/insights"
+import { averageRating, colorInsight, occasionInsight } from "@/lib/statistics/insights"
 import { logs } from "./seed-fixture"
 
 // From the PRD's statistics page: "discern underlying statistics regarding the user's outfits. Eg: User
@@ -24,5 +24,22 @@ describe("occasionInsight", () => {
   it("names one occasion when only one was logged", () => {
     const noOccasion = logs.slice(1, 3).map((log) => ({ ...log, occasion: null }))
     expect(occasionInsight([logs[0], ...noOccasion])).toBe("Your most frequent occasion is casual (1 of 3 outfits).")
+  })
+})
+
+// Home's statistics row: "14 outfits this month · 4.1 average".
+describe("averageRating", () => {
+  it("averages the seed's 14 ratings to one decimal", () => {
+    // 4+5+4+5+3+4+5+4+5+4+3+4+4+4 = 58, and 58 / 14 = 4.14
+    expect(averageRating(logs)).toBe(4.1)
+  })
+
+  it("leaves unrated outfits out of the average", () => {
+    expect(averageRating([{ rating: null }, { rating: 4 }, { rating: 5 }])).toBe(4.5)
+  })
+
+  it("is null when no outfit is rated", () => {
+    expect(averageRating([{ rating: null }])).toBeNull()
+    expect(averageRating([])).toBeNull()
   })
 })

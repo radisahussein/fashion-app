@@ -1,3 +1,4 @@
+import { capitalize } from "@/lib/utils"
 import type { OutfitLog } from "@/types"
 
 type Log = Pick<OutfitLog, "occasion" | "items">
@@ -24,7 +25,7 @@ export function colorInsight(logs: Log[], recent = 7): string | undefined {
   const [top] = countLogs(recentLogs, (log) => (log.items ?? []).flatMap((item) => item.colors))
   if (!top) return undefined
   const [color, count] = top
-  return `${color.charAt(0).toUpperCase()}${color.slice(1)} was in ${count} of your last ${outfits(recentLogs.length)}.`
+  return `${capitalize(color)} was in ${count} of your last ${outfits(recentLogs.length)}.`
 }
 
 /** "Your most frequent occasions are work (4 of 14 outfits) and casual (3).": the top two occasions. */
@@ -35,4 +36,11 @@ export function occasionInsight(logs: Log[]): string | undefined {
   return second
     ? `Your most frequent occasions are ${top} and ${second[0]} (${second[1]}).`
     : `Your most frequent occasion is ${top}.`
+}
+
+/** The mean rating of the rated logs, to one decimal, or null when none is rated. */
+export function averageRating(logs: Pick<OutfitLog, "rating">[]): number | null {
+  const ratings = logs.flatMap((log) => (log.rating ? [log.rating] : []))
+  if (ratings.length === 0) return null
+  return Math.round((ratings.reduce((sum, r) => sum + r, 0) / ratings.length) * 10) / 10
 }
