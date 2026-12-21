@@ -138,6 +138,7 @@ function TodayBlock({ logged, suggestion }: { logged?: OutfitLog; suggestion?: O
           {[log.occasion && occasionLabel(log.occasion), !logged && `worn ${formatDay(log.worn_date)}`].filter(Boolean).join(", ")}
           <Rating value={log.rating} />
         </p>
+        <p className="mt-2 line-clamp-3 text-label">{(log.items ?? []).map((item) => item.name).join(", ")}</p>
       </div>
       <div className="col-span-2 md:col-span-1 md:self-start">
         {logged ? (
