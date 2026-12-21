@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { requestAccountAction } from "@/app/actions/account-requests"
 
 const db = vi.hoisted(() => ({ insert: vi.fn(), fails: false }))
+const insert = vi.hoisted(() => vi.fn())
 
 vi.mock("@/lib/db/account-requests", () => ({
   createAccountRequest: async (row: unknown) => {
@@ -61,7 +62,6 @@ describe("requestAccountAction", () => {
 
 // A visitor asking twice, and a database that refuses, differ only in the error code the insert returns.
 describe("createAccountRequest", () => {
-  const insert = vi.hoisted(() => vi.fn())
   vi.doMock("@/lib/supabase/server", () => ({ createClient: async () => ({ from: () => ({ insert }) }) }))
   const load = async () => (await vi.importActual<typeof import("@/lib/db/account-requests")>("@/lib/db/account-requests")).createAccountRequest
 
