@@ -1,85 +1,265 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-outfit);
-  --font-heading: var(--font-outfit);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-laundry: var(--laundry);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+/*
+ * A paper wardrobe journal: ivory paper, ink, one rosewood accent. The defaults are cleared so only
+ * these tokens exist; a class naming anything else draws nothing. Light only: garment pictures sit
+ * on light grounds.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-paper: oklch(0.975 0.008 75);
+  --color-surface: oklch(0.995 0.004 75);
+  --color-sunken: oklch(0.947 0.012 70);
+  --color-ink: oklch(0.25 0.015 40);
+  --color-ink-2: oklch(0.5 0.02 45);
+  --color-line: oklch(0.905 0.012 70);
+  --color-line-strong: oklch(0.645 0.02 55);
+  --color-accent: oklch(0.5 0.105 12);
+  --color-accent-soft: oklch(0.935 0.028 12);
+  --color-sage: oklch(0.47 0.065 150);
+  --color-sage-soft: oklch(0.94 0.03 150);
+  --color-amber: oklch(0.5 0.095 60);
+  --color-amber-soft: oklch(0.94 0.045 75);
+  --color-brick: oklch(0.51 0.15 30);
+  --color-brick-soft: oklch(0.945 0.03 30);
+
+  --font-*: initial;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Interface sizes; weight is set separately. Fraunces roles are the type-* utilities below. */
+  --text-*: initial;
+  --text-heading: 1.0625rem;
+  --text-heading--line-height: 1.5rem;
+  --text-body: 1rem; /* every field too: smaller text makes iPhone Safari zoom on focus */
+  --text-body--line-height: 1.5rem;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-caption: 0.75rem; /* the floor */
+  --text-caption--line-height: 1rem;
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Only floating things cast a shadow: the sheet and the toast. */
+  --shadow-*: initial;
+  --shadow-float: 0 8px 24px -12px oklch(0.25 0.02 40 / 0.25);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: ease;
+
+  --container-form: 35rem;
+  --container-list: 45rem;
+  --container-grid: 70rem;
 }
 
 :root {
-  /* Warm ivory base */
-  --background: oklch(0.975 0.007 60);
-  --foreground: oklch(0.221 0.015 20);
-
-  /* Cards / surfaces */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.221 0.015 20);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.221 0.015 20);
-
-  /* Dusty rose primary */
-  --primary: oklch(0.682 0.080 10);
-  --primary-foreground: oklch(1 0 0);
-
-  /* Sage green secondary */
-  --secondary: oklch(0.657 0.057 152);
-  --secondary-foreground: oklch(1 0 0);
-
-  /* Surface-muted */
-  --muted: oklch(0.948 0.010 73);
-  --muted-foreground: oklch(0.618 0.018 20);
-
-  /* Soft lavender accent */
-  --accent: oklch(0.728 0.063 295);
-  --accent-foreground: oklch(1 0 0);
-
-  /* Warm red destructive */
-  --destructive: oklch(0.607 0.133 20);
-
-  /* Borders & inputs */
-  --border: oklch(0.901 0.015 67);
-  --input: oklch(0.901 0.015 67);
-  --ring: oklch(0.682 0.080 10);
-
-  /* Laundry orange */
-  --laundry: oklch(0.757 0.113 55);
-
-  --radius: 0.75rem;
+  --dur-press: 120ms;
+  --dur-sheet-in: 260ms;
+  --dur-sheet-out: 200ms;
+  color-scheme: light;
+  accent-color: var(--color-accent);
+  -webkit-tap-highlight-color: transparent;
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground antialiased;
-  }
   html {
-    @apply font-sans;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@utility type-display {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 2.25rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 50, "opsz" 72;
+}
+
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.875rem;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 50, "opsz" 36;
+}
+
+@utility type-number {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  line-height: 1;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 50, "opsz" 72;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons, tiles and chips give under the finger; colour changes keep their own slower ease. */
+@utility press {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
+/*
+ * The native <dialog>: a bottom sheet on a phone, a centred 400px dialog on a laptop. display and
+ * overlay transition as discrete values so the closing slide plays before the dialog leaves the top
+ * layer; @starting-style gives the opening slide a place to start from.
+ */
+@layer components {
+  .sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 85dvh;
+    margin: 0;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--color-line);
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-float);
+    transform: translateY(100%);
+    transition:
+      transform var(--dur-sheet-out) var(--ease-drawer),
+      opacity var(--dur-sheet-out) ease,
+      overlay var(--dur-sheet-out) allow-discrete,
+      display var(--dur-sheet-out) allow-discrete;
+  }
+  .sheet[open] {
+    transform: none;
+    transition-duration: var(--dur-sheet-in);
+    @starting-style {
+      transform: translateY(100%);
+    }
+  }
+  .sheet::backdrop {
+    background: oklch(0.25 0.02 40 / 0);
+    transition:
+      background-color var(--dur-sheet-out) ease,
+      overlay var(--dur-sheet-out) allow-discrete,
+      display var(--dur-sheet-out) allow-discrete;
+  }
+  .sheet[open]::backdrop {
+    background: oklch(0.25 0.02 40 / 0.3);
+    @starting-style {
+      background: oklch(0.25 0.02 40 / 0);
+    }
+  }
+  @media (min-width: 64rem) {
+    .sheet {
+      inset: 0;
+      width: 400px;
+      height: fit-content;
+      margin: auto;
+      border-bottom: 1px solid var(--color-line);
+      border-radius: var(--radius-lg);
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    .sheet[open] {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+        transform: scale(0.96);
+      }
+    }
+  }
+  /* Top centre on a phone, clear of the tab bar; bottom right on a laptop. */
+  .toast {
+    position: fixed;
+    z-index: 50;
+    top: calc(0.75rem + env(safe-area-inset-top));
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: calc(100vw - 2.5rem);
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-float);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    font-weight: 500;
+    translate: -50% 0;
+    transition:
+      transform var(--dur-sheet-out) var(--ease-out),
+      opacity var(--dur-sheet-out) ease,
+      visibility var(--dur-sheet-out);
+  }
+  .toast[data-shown="false"] {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+  @media (min-width: 64rem) {
+    .toast {
+      top: auto;
+      left: auto;
+      right: 2rem;
+      bottom: 2rem;
+      translate: none;
+    }
+    .toast[data-shown="false"] {
+      transform: translateY(0.75rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toast[data-shown="false"] {
+      transform: none;
+    }
+    .sheet,
+    .sheet[open] {
+      opacity: 0;
+      transform: none;
+    }
+    .sheet[open] {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+        transform: none;
+      }
+    }
   }
 }
