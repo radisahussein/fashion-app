@@ -44,6 +44,14 @@ export async function getOutfitLog(id: string): Promise<OutfitLog | null> {
   return normalizeLog(data)
 }
 
+/** The id of the outfit logged on `day` (YYYY-MM-DD), if there is one. */
+export async function getLogIdOn(day: string): Promise<string | undefined> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.from("outfit_logs").select("id").eq("worn_date", day).maybeSingle()
+  if (error) throw new Error(error.message)
+  return data?.id
+}
+
 // outfit_logs is UNIQUE (user_id, worn_date): one log per day.
 const DATE_TAKEN = "23505"
 

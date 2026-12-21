@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState, useTransition } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -27,14 +28,17 @@ interface Props {
   log?: OutfitLog
   /** The person's today, YYYY-MM-DD: a new log's date, and how the date reads. */
   today: string
+  /** Today's outfit when one is logged: a new log then asks for its day first, since today is taken. */
+  todayLogId?: string
 }
 
-export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today }: Props) {
+export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today, todayLogId }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [photo, setPhoto] = useState<File | null>() // undefined: photo unchanged
   const [selectedItems, setSelectedItems] = useState<string[]>(log?.items?.map((i) => i.id) ?? [])
-  const [changingDate, setChangingDate] = useState(false)
+  const dayFirst = !log && !!todayLogId
+  const [changingDate, setChangingDate] = useState(dayFirst)
   const [serverError, setServerError] = useState<string | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
 
@@ -48,7 +52,7 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today }:
   } = useForm<OutfitLogFormValues>({
     resolver: zodResolver(outfitLogSchema),
     defaultValues: {
-      worn_date: log?.worn_date ?? today,
+      worn_date: log?.worn_date ?? (dayFirst ? "" : today),
       occasion: (log?.occasion ?? "") as OutfitLogFormValues["occasion"],
       rating: log?.rating ?? null,
       notes: log?.notes ?? "",
@@ -85,8 +89,46 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today }:
     })
   }
 
+  const dateField = (
+    <div className="space-y-1.5">
+      <Label htmlFor={showDateInput ? "worn_date" : undefined}>Date</Label>
+      {dayFirst && (
+        <p className="text-label text-ink-2">
+          Today is logged already. Pick the day you wore this, or{" "}
+          <Link href={`/outfit-log/${todayLogId}/edit`} className="font-medium text-accent">
+            change today&apos;s outfit
+          </Link>
+          .
+        </p>
+      )}
+      {showDateInput ? (
+        <Input
+          id="worn_date"
+          {...register("worn_date")}
+          type="date"
+          autoFocus={changingDate && !dayFirst}
+          {...(errors.worn_date && { "aria-invalid": true, "aria-describedby": "worn_date-error" })}
+        />
+      ) : (
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <input type="hidden" {...register("worn_date")} />
+          <p className="text-body">
+            {wornDate === today
+              ? `Today, ${formatDay(today)}`
+              : formatDay(wornDate, wornDate.slice(0, 4) === today.slice(0, 4) ? "long" : "year")}
+          </p>
+          <Button type="button" variant="quiet" size="sm" onClick={() => setChangingDate(true)} aria-label="Change date">
+            Change
+          </Button>
+        </div>
+      )}
+      {errors.worn_date && <FieldError id="worn_date-error">{errors.worn_date.message}</FieldError>}
+    </div>
+  )
+
   return (
     <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      {dayFirst && dateField}
       {closetItems.length > 0 && (
         <div className="space-y-1.5">
           <Label>Items worn</Label>
@@ -149,31 +191,7 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today }:
         <Textarea id="notes" {...register("notes")} placeholder="How did this outfit feel?" rows={3} />
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor={showDateInput ? "worn_date" : undefined}>Date</Label>
-        {showDateInput ? (
-          <Input
-            id="worn_date"
-            {...register("worn_date")}
-            type="date"
-            autoFocus={changingDate}
-            {...(errors.worn_date && { "aria-invalid": true, "aria-describedby": "worn_date-error" })}
-          />
-        ) : (
-          <div className="flex min-h-11 items-center justify-between gap-3">
-            <input type="hidden" {...register("worn_date")} />
-            <p className="text-body">
-              {wornDate === today
-                ? `Today, ${formatDay(today)}`
-                : formatDay(wornDate, wornDate.slice(0, 4) === today.slice(0, 4) ? "long" : "year")}
-            </p>
-            <Button type="button" variant="quiet" size="sm" onClick={() => setChangingDate(true)} aria-label="Change date">
-              Change
-            </Button>
-          </div>
-        )}
-        {errors.worn_date && <FieldError id="worn_date-error">{errors.worn_date.message}</FieldError>}
-      </div>
+      {!dayFirst && dateField}
 
       <FormBar pending={isPending} count={selectedItems.length} error={serverError}>
         {log ? "Save changes" : "Log outfit"}

@@ -9,7 +9,7 @@ import {
 } from "@/lib/db/outfit-logs"
 import { photoChange } from "@/lib/db/photos"
 
-const DATE_TAKEN = { error: { worn_date: ["You already logged an outfit for this date"] } }
+const DATE_TAKEN = { error: { worn_date: ["This day already has an outfit. Pick another day, or change that one from the Log."] } }
 
 function parseLog(formData: FormData) {
   return outfitLogSchema.safeParse({
