@@ -102,23 +102,20 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
 
       <fieldset className="space-y-4">
         <legend className="text-heading font-semibold">Rules</legend>
-        <div className="grid grid-cols-2 items-end gap-3">
+        <p className="-mt-2.5 text-label text-ink-2">What each outfit needs at least. Leave a rule empty to skip it.</p>
+        <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="min_accessories" optional>
-              Accessories, at least
-            </Label>
+            <Label htmlFor="min_accessories">Accessories</Label>
             <Input id="min_accessories" {...register("min_accessories", { setValueAs: toNumber })} type="number" min={0} max={10} placeholder="0" />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="min_colors" optional>
-              Colors, at least
-            </Label>
+            <Label htmlFor="min_colors">Colors</Label>
             <Input id="min_colors" {...register("min_colors", { setValueAs: toNumber })} type="number" min={0} max={20} placeholder="0" />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <Label optional>Required categories</Label>
+          <Label>Categories</Label>
           <Controller
             name="required_categories"
             control={control}
