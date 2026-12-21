@@ -10,7 +10,7 @@ import { OutfitFlatLay } from "@/components/outfit-log/outfit-flat-lay"
 import { buttonVariants } from "@/components/ui/button"
 import { EmptyState } from "@/components/ui/empty-state"
 import { List, ListRow } from "@/components/ui/list"
-import type { ItemStat, OutfitLog } from "@/types"
+import type { ItemStat } from "@/types"
 
 export default async function StatisticsPage() {
   const stats = await getOutfitStats()
@@ -41,20 +41,54 @@ export default async function StatisticsPage() {
       <PageHeader title="Statistics" />
 
       <div className="space-y-8">
-        {stats.insights.length > 0 && (
-          <div className="space-y-2">
-            {stats.insights.map((line) => (
-              <p key={line} className="text-body">
-                {line}
-              </p>
-            ))}
+        <div className="space-y-4">
+          <div className="flex gap-10">
+            <Figure value={stats.totalLogs} label={stats.totalLogs === 1 ? "outfit logged" : "outfits logged"} />
+            {stats.averageRating && <Figure value={stats.averageRating.toFixed(1)} label="average rating" />}
           </div>
+          {stats.insights.map((line) => (
+            <p key={line} className="text-body">
+              {line}
+            </p>
+          ))}
+        </div>
+
+        {stats.mostWornItems.length > 0 && (
+          <Section title="Most worn">
+            <ItemStatList items={stats.mostWornItems} />
+          </Section>
         )}
 
-        <div>
-          <p className="type-number">{stats.totalLogs}</p>
-          <p className="mt-1 text-label text-ink-2">outfits logged</p>
-        </div>
+        {stats.leastWornItems.length > 0 && (
+          <Section title="Least worn">
+            <ItemStatList items={stats.leastWornItems} />
+          </Section>
+        )}
+
+        {stats.mostWornOutfits.length > 0 && (
+          <Section title="Outfits worn again">
+            <List>
+              {stats.mostWornOutfits.map(({ log, count }) => (
+                <ListRow
+                  key={log.id}
+                  href={`/outfit-log/${log.id}`}
+                  leading={
+                    <OutfitFlatLay
+                      photo={log.photo_url}
+                      items={log.items ?? []}
+                      label={`Outfit of ${formatDay(log.worn_date)}`}
+                      sizes="48px"
+                      className="w-12 shrink-0 rounded-sm"
+                    />
+                  }
+                  title={log.items?.map((item) => item.name).join(", ")}
+                  detail={`Last worn ${formatDay(log.worn_date)}`}
+                  trailing={times(count)}
+                />
+              ))}
+            </List>
+          </Section>
+        )}
 
         {stats.categoryBreakdown.length > 0 && (
           <Section title="Pieces worn by category">
@@ -74,45 +108,22 @@ export default async function StatisticsPage() {
             </ul>
           </Section>
         )}
-
-        {stats.mostWornItems.length > 0 && (
-          <Section title="Most worn">
-            <ItemStatList items={stats.mostWornItems} />
-          </Section>
-        )}
-
-        {stats.leastWornItems.length > 0 && (
-          <Section title="Least worn">
-            <ItemStatList items={stats.leastWornItems} />
-          </Section>
-        )}
-
-        {stats.mostWornOutfits.length > 0 && (
-          <Section title="Most worn outfits">
-            <List>
-              {stats.mostWornOutfits.map(({ log, count }) => (
-                <OutfitRow key={log.id} log={log} detail={log.items?.map((item) => item.name).join(", ")} trailing={times(count)} />
-              ))}
-            </List>
-          </Section>
-        )}
-
-        {stats.recentLogs.length > 0 && (
-          <Section title="Recent outfits">
-            <List>
-              {stats.recentLogs.map((log) => (
-                <OutfitRow key={log.id} log={log} detail={log.occasion && capitalize(log.occasion)} />
-              ))}
-            </List>
-          </Section>
-        )}
       </div>
     </main>
   )
 }
 
-const WORN = ["Never", "Once"]
-const times = (count: number) => <span className="text-label text-ink-2 tabular-nums">{WORN[count] ?? `${count} times`}</span>
+function Figure({ value, label }: { value: React.ReactNode; label: string }) {
+  return (
+    <div>
+      <p className="type-number">{value}</p>
+      <p className="mt-1 text-label text-ink-2">{label}</p>
+    </div>
+  )
+}
+
+const WORN = ["Never worn", "Once"]
+const times = (count: number) => <span className="shrink-0 text-label text-ink-2 tabular-nums">{WORN[count] ?? `${count} times`}</span>
 
 function ItemStatList({ items }: { items: ItemStat[] }) {
   return (
@@ -121,25 +132,5 @@ function ItemStatList({ items }: { items: ItemStat[] }) {
         <GarmentRow key={item.id} item={item} trailing={times(count)} />
       ))}
     </List>
-  )
-}
-
-function OutfitRow({ log, detail, trailing }: { log: OutfitLog; detail?: string | null; trailing?: React.ReactNode }) {
-  return (
-    <ListRow
-      href={`/outfit-log/${log.id}`}
-      leading={
-        <OutfitFlatLay
-          photo={log.photo_url}
-          items={log.items ?? []}
-          label={`Outfit of ${formatDay(log.worn_date)}`}
-          sizes="48px"
-          className="w-12 shrink-0 rounded-sm"
-        />
-      }
-      title={formatDay(log.worn_date)}
-      detail={detail}
-      trailing={trailing}
-    />
   )
 }

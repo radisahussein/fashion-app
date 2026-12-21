@@ -70,11 +70,11 @@ export type UpdateLookbook = Partial<CreateLookbook>
 
 export interface OutfitStats {
   totalLogs: number
+  averageRating: number | null
   insights: string[]
   mostWornItems: ItemStat[]
   leastWornItems: ItemStat[]
   mostWornOutfits: OutfitStat[]
-  recentLogs: OutfitLog[]
   categoryBreakdown: CategoryStat[]
 }
 

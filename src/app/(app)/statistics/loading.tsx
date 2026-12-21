@@ -5,12 +5,15 @@ export default function StatisticsLoading() {
     <main className="mx-auto max-w-list">
       <HeaderSkeleton />
       <div className="space-y-8">
-        <div className="space-y-2">
+        <div className="space-y-4">
+          <div className="flex gap-10">
+            <Skeleton className="h-16 w-24 rounded-sm" />
+            <Skeleton className="h-16 w-24 rounded-sm" />
+          </div>
           <Skeleton className="h-5 w-full rounded-sm" />
           <Skeleton className="h-5 w-2/3 rounded-sm" />
         </div>
-        <Skeleton className="h-10 w-16 rounded-sm" />
-        <ListSkeleton rows={4} thumb="h-16 w-12" />
+        <ListSkeleton rows={5} thumb="h-16 w-12" />
       </div>
     </main>
   )
