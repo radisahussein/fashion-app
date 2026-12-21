@@ -19,7 +19,7 @@ export async function createClient() {
               cookieStore.set(name, value, options)
             )
           } catch {
-            // Called from Server Component — cookies set by middleware are sufficient
+            // Server Components cannot set cookies; src/proxy.ts refreshes the session cookie on every request.
           }
         },
       },

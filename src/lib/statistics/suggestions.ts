@@ -4,7 +4,7 @@ import type { ClothingItem, ItemStat, OutfitLog } from "@/types"
 
 type Log = Pick<OutfitLog, "worn_date" | "items">
 
-export interface Reminder {
+interface Reminder {
   item: ClothingItem
   lastWorn: string | null
 }
