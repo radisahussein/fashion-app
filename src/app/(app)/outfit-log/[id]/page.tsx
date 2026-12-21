@@ -34,9 +34,9 @@ export default async function OutfitLogDetailPage({ params }: Props) {
         }
       >
         {(log.occasion || log.rating) && (
-          <p className="mt-1 flex items-center gap-2 text-label text-ink-2">
+          <p className="mt-1 flex items-center gap-3 text-body text-ink-2">
             {log.occasion && capitalize(log.occasion)}
-            <Rating value={log.rating} />
+            <Rating value={log.rating} full />
           </p>
         )}
       </PageHeader>

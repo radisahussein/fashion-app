@@ -2,7 +2,7 @@ import Link from "next/link"
 import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, Plus } from "lucide-react"
 import { format, parseISO } from "date-fns"
 import { getOutfitLogs } from "@/lib/db/outfit-logs"
-import { formatDay, localDay, monthParam, shiftMonth } from "@/lib/dates"
+import { formatDay, groupByWeek, localDay, monthParam, shiftMonth } from "@/lib/dates"
 import { capitalize } from "@/lib/utils"
 import { HeaderLink, PageHeader } from "@/components/layout/page-header"
 import { OutfitFlatLay } from "@/components/outfit-log/outfit-flat-lay"
@@ -52,26 +52,40 @@ export default async function OutfitLogPage({ searchParams }: Props) {
           Log what you wear each day to see what you reach for.
         </EmptyState>
       ) : (
-        <List>
-          {logs.map((log) => (
-            <ListRow
-              key={log.id}
-              href={`/outfit-log/${log.id}`}
-              leading={
-                <OutfitFlatLay
-                  photo={log.photo_url}
-                  items={log.items ?? []}
-                  label={`Outfit of ${formatDay(log.worn_date)}`}
-                  sizes="64px"
-                  className="w-15 shrink-0 rounded-sm"
-                />
-              }
-              title={formatDay(log.worn_date)}
-              detail={[log.occasion && capitalize(log.occasion), log.items?.map((i) => i.name).join(", ")].filter(Boolean).join(" · ")}
-              trailing={<Rating value={log.rating} />}
-            />
+        <div className="space-y-8">
+          {groupByWeek(logs).map((week) => (
+            <section key={week.label}>
+              <h3 className="type-group mb-2">{week.label}</h3>
+              <List>
+                {week.days.map((log) => (
+                  <ListRow
+                    key={log.id}
+                    href={`/outfit-log/${log.id}`}
+                    leading={
+                      <OutfitFlatLay
+                        photo={log.photo_url}
+                        items={log.items ?? []}
+                        label={`Outfit of ${formatDay(log.worn_date)}`}
+                        sizes="64px"
+                        className="w-15 shrink-0 rounded-sm"
+                      />
+                    }
+                    title={formatDay(log.worn_date, "weekday")}
+                    detail={
+                      <>
+                        <span className="flex items-center gap-2">
+                          {log.occasion && capitalize(log.occasion)}
+                          <Rating value={log.rating} />
+                        </span>
+                        <span className="block truncate">{log.items?.map((i) => i.name).join(", ")}</span>
+                      </>
+                    }
+                  />
+                ))}
+              </List>
+            </section>
           ))}
-        </List>
+        </div>
       )}
     </main>
   )
@@ -85,7 +99,7 @@ function MonthNav({ month, name }: { month: string; name: string }) {
       <Link href={`/outfit-log?month=${shiftMonth(month, -1)}`} aria-label="Previous month" className={arrow}>
         <ChevronLeft size={20} strokeWidth={1.75} aria-hidden />
       </Link>
-      <h2 className="text-heading font-semibold">{name}</h2>
+      <h2 className="type-title">{name}</h2>
       {next <= localDay().slice(0, 7) ? (
         <Link href={`/outfit-log?month=${next}`} aria-label="Next month" className={arrow}>
           <ChevronRight size={20} strokeWidth={1.75} aria-hidden />

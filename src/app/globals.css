@@ -137,6 +137,15 @@
   }
 }
 
+/* The log's week headings: a step under a page title. */
+@utility type-group {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 500;
+  font-variation-settings: "SOFT" 50, "opsz" 36;
+}
+
 /*
  * The native <dialog>: a bottom sheet on a phone, a centred 400px dialog on a laptop. display and
  * overlay transition as discrete values so the closing slide plays before the dialog leaves the top

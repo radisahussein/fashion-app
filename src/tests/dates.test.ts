@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { formatDay, localDay, monthParam, shiftMonth } from "@/lib/dates"
+import { formatDay, groupByWeek, localDay, monthParam, shiftMonth } from "@/lib/dates"
+import { logs, TODAY } from "./seed-fixture"
 
 describe("localDay", () => {
   afterEach(() => {
@@ -41,9 +42,33 @@ describe("outfit history months", () => {
 
 // The design: every date reads with a month name, never as 12/18/2026.
 describe("formatDay", () => {
-  it("writes a day short, long or with its year", () => {
+  it("writes a day short, long, with its year, as a weekday or as a day of the month", () => {
     expect(formatDay("2026-12-18")).toBe("Fri 18 Dec")
     expect(formatDay("2026-12-21", "long")).toBe("Monday 21 December")
     expect(formatDay("2025-05-02", "year")).toBe("2 May 2025")
+    expect(formatDay("2026-12-18", "weekday")).toBe("Friday 18")
+    expect(formatDay("2026-11-30", "month")).toBe("30 November")
+  })
+})
+
+// The design audit: a month of outfits reads as weeks, so a person can see how a week went.
+describe("groupByWeek", () => {
+  it("splits the seed log into Monday-to-Sunday weeks, newest first", () => {
+    // Sunday 20 December: 14-19 Dec is this week, 7-13 Dec last week, Sunday 6 Dec the week of Monday 30 November.
+    const weeks = groupByWeek(logs, TODAY)
+
+    expect(weeks.map((w) => [w.label, w.days.length])).toEqual([
+      ["This week", 6],
+      ["Last week", 7],
+      ["Week of 30 November", 1],
+    ])
+    expect(weeks[0].days[0].worn_date).toBe("2026-12-19")
+    expect(weeks[2].days[0].worn_date).toBe("2026-12-06")
+  })
+
+  it("starts a new week on Monday", () => {
+    const monday = "2026-12-21"
+
+    expect(groupByWeek(logs, monday).map((w) => w.label)).toEqual(["Last week", "Week of 7 December", "Week of 30 November"])
   })
 })
