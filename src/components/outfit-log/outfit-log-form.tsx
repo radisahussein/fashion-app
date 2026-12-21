@@ -74,7 +74,7 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today, t
       if (!result || result.error) {
         const dateError = result?.error.worn_date?.[0]
         if (!dateError) {
-          setServerError("Couldn't save the outfit. Check your connection, then try again.")
+          setServerError(`Couldn't save the outfit. ${result ? "Check the fields above" : "Check your connection"}, then try again.`)
           return
         }
         setChangingDate(true)

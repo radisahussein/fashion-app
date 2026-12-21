@@ -56,7 +56,7 @@ export function ClothingItemForm({ item }: Props) {
       const result = await (item ? updateClothingItemAction(item.id, formData) : createClothingItemAction(formData)).catch(() => null)
 
       if (!result || "error" in result) {
-        setServerError("Couldn't save the item. Check your connection, then try again.")
+        setServerError(`Couldn't save the item. ${result ? "Check the fields above" : "Check your connection"}, then try again.`)
         return
       }
 

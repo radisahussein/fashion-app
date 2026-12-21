@@ -63,7 +63,7 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
       const result = await (lookbook ? updateLookbookAction(lookbook.id, formData) : createLookbookAction(formData)).catch(() => null)
 
       if (!result || "error" in result) {
-        setServerError("Couldn't save the lookbook. Check your connection, then try again.")
+        setServerError(`Couldn't save the lookbook. ${result ? "Check the fields above" : "Check your connection"}, then try again.`)
         return
       }
 
