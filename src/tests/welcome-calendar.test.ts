@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest"
-import { calendarColumns, topColor, weekdayInitial } from "@/lib/welcome/calendar"
+import { colorInsight } from "@/lib/statistics/insights"
+import { calendarColumns, weekdayInitial } from "@/lib/welcome/calendar"
 import { logs } from "@/lib/welcome/sample"
 
-// Intent: SCR-91's homepage chart reads "White was in 9 of 14 outfits" from the sample fortnight.
+// The homepage chart draws the sample fortnight, one column per outfit.
 describe("the homepage's sample fortnight", () => {
   const columns = calendarColumns(logs)
 
@@ -13,11 +14,11 @@ describe("the homepage's sample fortnight", () => {
     expect(columns[13].colors).toEqual(["white", "black", "white", "cream"])
   })
 
-  it("names the colour in the most outfits", () => {
-    expect(topColor(columns)).toEqual({ color: "white", days: 9 })
+  it("names the color in the most outfits with the app's own insight", () => {
+    expect(colorInsight(logs, 14)).toBe("White was in 9 of your last 14 outfits.")
   })
 
-  it("reads weekdays in UTC", () => {
+  it("names the weekday of a day", () => {
     expect(weekdayInitial("2026-01-15")).toBe("T")
     expect(weekdayInitial("2026-01-17")).toBe("S")
   })

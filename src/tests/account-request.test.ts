@@ -2,10 +2,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { requestAccountAction } from "@/app/actions/account-requests"
 
-const db = vi.hoisted(() => ({ insert: vi.fn(), error: null as { code: string } | null }))
+const db = vi.hoisted(() => ({ insert: vi.fn(), fails: false }))
 
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: async () => ({ from: () => ({ insert: async (row: unknown) => (db.insert(row), { error: db.error }) }) }),
+vi.mock("@/lib/db/account-requests", () => ({
+  createAccountRequest: async (row: unknown) => {
+    db.insert(row)
+    if (db.fails) throw new Error("database down")
+  },
 }))
 
 const form = (fields: Record<string, string>) => {
@@ -14,11 +17,11 @@ const form = (fields: Record<string, string>) => {
   return data
 }
 
-// Intent: SCR-91's answer "request an account": a name and email are stored, the form never says who already asked.
+// The request form stores a name and a lower-cased email and never reveals who already asked.
 describe("requestAccountAction", () => {
   beforeEach(() => {
     db.insert.mockClear()
-    db.error = null
+    db.fails = false
   })
   afterEach(() => vi.unstubAllEnvs())
 
@@ -38,13 +41,8 @@ describe("requestAccountAction", () => {
     expect(db.insert).not.toHaveBeenCalled()
   })
 
-  it("treats an address that already asked as a success", async () => {
-    db.error = { code: "23505" }
-    expect(await requestAccountAction(form({ name: "Maya", email: "maya@example.com" }))).toEqual({ ok: true })
-  })
-
-  it("reports any other database failure", async () => {
-    db.error = { code: "42501" }
+  it("reports a database failure", async () => {
+    db.fails = true
     expect(await requestAccountAction(form({ name: "Maya", email: "maya@example.com" }))).toMatchObject({ ok: false })
   })
 
@@ -58,5 +56,22 @@ describe("requestAccountAction", () => {
     fetchMock.mockImplementation(async () => Response.json({ success: true }))
     expect(await requestAccountAction(form({ name: "Maya", email: "maya@example.com", "cf-turnstile-response": "t" }))).toEqual({ ok: true })
     vi.unstubAllGlobals()
+  })
+})
+
+// A visitor asking twice, and a database that refuses, differ only in the error code the insert returns.
+describe("createAccountRequest", () => {
+  const insert = vi.hoisted(() => vi.fn())
+  vi.doMock("@/lib/supabase/server", () => ({ createClient: async () => ({ from: () => ({ insert }) }) }))
+  const load = async () => (await vi.importActual<typeof import("@/lib/db/account-requests")>("@/lib/db/account-requests")).createAccountRequest
+
+  it("counts an address that already asked as added", async () => {
+    insert.mockResolvedValue({ error: { code: "23505", message: "duplicate key" } })
+    await expect((await load())({ name: "Maya", email: "maya@example.com" })).resolves.toBeUndefined()
+  })
+
+  it("throws any other database error", async () => {
+    insert.mockResolvedValue({ error: { code: "42501", message: "permission denied" } })
+    await expect((await load())({ name: "Maya", email: "maya@example.com" })).rejects.toThrow("permission denied")
   })
 })

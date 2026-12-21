@@ -1,11 +1,9 @@
 "use server"
 
 import { accountRequestSchema } from "@/lib/schemas/account-request"
-import { createClient } from "@/lib/supabase/server"
+import { createAccountRequest } from "@/lib/db/account-requests"
 
 export type RequestResult = { ok: true } | { ok: false; error: string; fields?: { name?: string[]; email?: string[] } }
-
-const UNIQUE_VIOLATION = "23505"
 
 /** Cloudflare Turnstile's check; skipped while no secret is set, so local runs and previews need none. */
 async function passesBotCheck(token: FormDataEntryValue | null) {
@@ -37,11 +35,9 @@ export async function requestAccountAction(formData: FormData): Promise<RequestR
     return { ok: false, error: "The bot check did not pass. Reload the page and try again." }
   }
 
-  const supabase = await createClient()
-  const { error } = await supabase.from("account_requests").insert({ name: parsed.data.name, email: parsed.data.email })
-
-  // The same address twice looks like success, so the form never says who already asked.
-  if (error && error.code !== UNIQUE_VIOLATION) {
+  try {
+    await createAccountRequest(parsed.data)
+  } catch {
     return { ok: false, error: "Your request did not go through. Try again in a moment." }
   }
   return { ok: true }

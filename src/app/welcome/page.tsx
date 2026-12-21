@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 import { ClosetDemo } from "@/components/welcome/closet-demo"
 import { LaundryDemo } from "@/components/welcome/laundry-demo"
+import { TodayCard } from "@/components/welcome/today-card"
 import { RequestForm } from "@/components/welcome/request-form"
+import { GarmentPicture } from "@/components/closet/garment-tile"
 import { buttonVariants } from "@/components/ui/button"
 import { countWears } from "@/lib/statistics/wear-counts"
 import { closet, logs } from "@/lib/welcome/sample"
@@ -40,7 +41,7 @@ export default function WelcomePage() {
             back from the laundry. Try it below with a sample closet.
           </p>
           <div className="mt-8">
-            <ClosetDemo />
+            <ClosetDemo today={<TodayCard />} />
           </div>
         </section>
 
@@ -50,9 +51,7 @@ export default function WelcomePage() {
             <ol className="mt-3 space-y-3">
               {MOST_WORN.map(({ item, count }) => (
                 <li key={item.id} className="flex items-center gap-3">
-                  <span className="relative h-12 w-9 shrink-0 overflow-hidden rounded-sm bg-sunken">
-                    <Image src={item.photo_url!} alt="" fill sizes="36px" className="object-contain" />
-                  </span>
+                  <GarmentPicture item={item} sizes="36px" className="w-9 shrink-0 rounded-sm" />
                   <div className="min-w-0 flex-1">
                     <div className="flex justify-between gap-2 text-label">
                       <span className="truncate">{item.name}</span>
@@ -113,6 +112,10 @@ export default function WelcomePage() {
           </p>
           <p>Built with Next.js and Supabase.</p>
           <p>The clothes are drawings made for the demo.</p>
+          <p>
+            Also by the same maker: <span className="text-ink">Ceki</span>, <span className="text-ink">Jeopardy Host</span> and{" "}
+            <span className="text-ink">Cheap Eats Bali</span>.
+          </p>
           <Link href="/login" className={buttonVariants({ variant: "quiet", size: "sm", className: "-my-2" })}>
             Sign in
           </Link>

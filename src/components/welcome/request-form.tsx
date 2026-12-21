@@ -31,7 +31,11 @@ export function RequestForm() {
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const formData = new FormData(e.currentTarget)
-    startTransition(async () => setResult(await requestAccountAction(formData)))
+    startTransition(async () => {
+      // A server that cannot be reached rejects; /welcome has no error boundary, so show it here and keep what was typed.
+      const outcome = await requestAccountAction(formData).catch(() => null)
+      setResult(outcome ?? { ok: false, error: "Could not reach the server. Check your connection, then try again." })
+    })
   }
 
   return (

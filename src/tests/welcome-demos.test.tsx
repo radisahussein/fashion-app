@@ -11,10 +11,10 @@ vi.mock("next/image", () => ({ default: (props: { alt: string }) => <span role="
 const tile = (name: string) => screen.getByRole("button", { name })
 const rule = (label: string) => screen.getByText(label).closest("li")
 
-// Intent: the captain asked for working demos on the homepage; they use the app's rule code and save nothing.
+// The homepage demos run the app's own rule and laundry code on sample data and save nothing.
 describe("the closet demo", () => {
   it("checks the Office smart rules against the tapped pieces", () => {
-    render(<ClosetDemo />)
+    render(<ClosetDemo today={null} />)
     expect(screen.getByRole("button", { name: "Log outfit" })).toBeDisabled()
 
     fireEvent.click(tile("White cotton tee"))
@@ -27,7 +27,7 @@ describe("the closet demo", () => {
   })
 
   it("adds a today column when the outfit is logged, and only locally", () => {
-    render(<ClosetDemo />)
+    render(<ClosetDemo today={null} />)
     fireEvent.click(tile("White cotton tee"))
     fireEvent.click(tile("Silver ring"))
     fireEvent.click(screen.getByRole("button", { name: "Log outfit" }))
@@ -52,6 +52,17 @@ describe("the laundry demo", () => {
 })
 
 describe("the request form", () => {
+  it("shows a connection message, keeping what was typed, when the server cannot be reached", async () => {
+    vi.mocked(requestAccountAction).mockRejectedValueOnce(new Error("fetch failed"))
+    render(<RequestForm />)
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Maya" } })
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "maya@example.com" } })
+    fireEvent.click(screen.getByRole("button", { name: "Request an account" }))
+
+    expect(await screen.findByText(/Could not reach the server/)).toBeInTheDocument()
+    expect(screen.getByLabelText("Name")).toHaveValue("Maya")
+  })
+
   it("keeps what was typed when the server refuses, then thanks the visitor on success", async () => {
     vi.mocked(requestAccountAction).mockResolvedValueOnce({ ok: false, error: "Check the fields.", fields: { email: ["Enter a valid email"] } })
     render(<RequestForm />)
