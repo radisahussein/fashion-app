@@ -22,7 +22,7 @@ export function SavePicture({ lookbookId, savedUrl }: Props) {
     setPending(true)
     setFailed(false)
     try {
-      const res = await fetch(`/api/composite/trigger?id=${lookbookId}`)
+      const res = await fetch(`/api/composite/trigger?id=${lookbookId}`, { method: "POST" })
       const data = await res.json()
       if (!data.url) throw new Error(data.error)
       setUrl(data.url)
@@ -54,7 +54,7 @@ export function SavePicture({ lookbookId, savedUrl }: Props) {
       )}
       {failed && (
         <div role="alert">
-          <FieldError>Couldn&apos;t make the picture. Check that the items have photos, then try again.</FieldError>
+          <FieldError>Couldn&apos;t make the picture. Check your connection, then try again.</FieldError>
         </div>
       )}
     </div>
