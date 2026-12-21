@@ -94,7 +94,7 @@ npm run build      # production build
 
 The same three steps run in GitHub Actions on every push and pull request. The build there uses placeholder Supabase values, so the workflow needs no secrets. A Husky pre-commit hook runs `npm test`.
 
-Tests cover the pure logic against a fixture that mirrors `supabase/seed.sql`: suggestions, insights and wear counts, laundry status, lookbook rules, date handling and the form schemas. Two more drive real code without a server: the sign-in redirect in `src/proxy.ts`, and the item form keeping what was typed when a save cannot reach the server.
+Tests cover the pure logic against a fixture that mirrors `supabase/seed.sql`: suggestions, insights and wear counts, laundry status, lookbook rules, date handling and the form schemas. Others drive real code without a server: the sign-in redirect in `src/proxy.ts`, the item form keeping what was typed when a save cannot reach the server, the outfit form asking for a day once today is logged, and the laundry form taking you to a pickup date that comes before drop-off.
 
 ## Known limits
 
