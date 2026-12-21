@@ -3,7 +3,7 @@ import { CalendarDays, ChartColumn, ChevronLeft, ChevronRight, Plus } from "luci
 import { format, parseISO } from "date-fns"
 import { getOutfitLogs } from "@/lib/db/outfit-logs"
 import { formatDay, groupByWeek, localDay, monthParam, shiftMonth } from "@/lib/dates"
-import { capitalize } from "@/lib/utils"
+import { occasionLabel } from "@/lib/schemas/outfit-log"
 import { HeaderLink, PageHeader } from "@/components/layout/page-header"
 import { OutfitFlatLay } from "@/components/outfit-log/outfit-flat-lay"
 import { Rating } from "@/components/outfit-log/rating"
@@ -74,7 +74,7 @@ export default async function OutfitLogPage({ searchParams }: Props) {
                     detail={
                       <>
                         <span className="flex items-center gap-2">
-                          {log.occasion && capitalize(log.occasion)}
+                          {log.occasion && occasionLabel(log.occasion)}
                           <Rating value={log.rating} />
                         </span>
                         <span className="block truncate">{log.items?.map((i) => i.name).join(", ")}</span>

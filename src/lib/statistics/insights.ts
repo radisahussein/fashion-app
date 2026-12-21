@@ -1,4 +1,5 @@
 import { capitalize } from "@/lib/utils"
+import { occasionLabel } from "@/lib/schemas/outfit-log"
 import type { OutfitLog } from "@/types"
 
 type Log = Pick<OutfitLog, "occasion" | "items">
@@ -30,7 +31,7 @@ export function colorInsight(logs: Log[], recent = 7): string | undefined {
 
 /** "Your most frequent occasions are work (4 of 14 outfits) and casual (3).": the top two occasions. */
 export function occasionInsight(logs: Log[]): string | undefined {
-  const [first, second] = countLogs(logs, (log) => (log.occasion ? [log.occasion] : []))
+  const [first, second] = countLogs(logs, (log) => (log.occasion ? [occasionLabel(log.occasion).toLowerCase()] : []))
   if (!first) return undefined
   const top = `${first[0]} (${first[1]} of ${outfits(logs.length)})`
   return second

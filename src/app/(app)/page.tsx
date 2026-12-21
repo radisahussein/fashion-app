@@ -7,7 +7,7 @@ import { getEmail } from "@/lib/supabase/server"
 import { formatDay, localDay } from "@/lib/dates"
 import { averageRating } from "@/lib/statistics/insights"
 import { lastWornLabel, suggest } from "@/lib/statistics/suggestions"
-import { capitalize } from "@/lib/utils"
+import { occasionLabel } from "@/lib/schemas/outfit-log"
 import { AccountButton } from "@/components/layout/account-button"
 import { PageHeader } from "@/components/layout/page-header"
 import { Section } from "@/components/layout/section"
@@ -80,7 +80,7 @@ export default async function HomePage() {
               <ListRow
                 href={`/outfit-log/${yesterdayLog.id}`}
                 leading={<OutfitFlatLay {...flatLayProps(yesterdayLog)} sizes="48px" className="w-12 shrink-0 rounded-sm" />}
-                title={yesterdayLog.occasion ? capitalize(yesterdayLog.occasion) : "Outfit"}
+                title={yesterdayLog.occasion ? occasionLabel(yesterdayLog.occasion) : "Outfit"}
                 detail={yesterdayLog.items?.map((i) => i.name).join(", ")}
                 trailing={<Rating value={yesterdayLog.rating} />}
               />
@@ -135,7 +135,7 @@ function TodayBlock({ logged, suggestion }: { logged?: OutfitLog; suggestion?: O
       <div className="md:self-end">
         <h2 className="text-heading font-semibold">{logged ? "Logged today" : "Wear again"}</h2>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-label text-ink-2">
-          {[log.occasion && capitalize(log.occasion), !logged && `worn ${formatDay(log.worn_date)}`].filter(Boolean).join(", ")}
+          {[log.occasion && occasionLabel(log.occasion), !logged && `worn ${formatDay(log.worn_date)}`].filter(Boolean).join(", ")}
           <Rating value={log.rating} />
         </p>
       </div>

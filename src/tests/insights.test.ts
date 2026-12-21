@@ -25,6 +25,11 @@ describe("occasionInsight", () => {
     const noOccasion = logs.slice(1, 3).map((log) => ({ ...log, occasion: null }))
     expect(occasionInsight([logs[0], ...noOccasion])).toBe("Your most frequent occasion is casual (1 of 3 outfits).")
   })
+
+  it("calls the date occasion a date night, so it doesn't read as a calendar date", () => {
+    const dates = logs.slice(0, 2).map((log) => ({ ...log, occasion: "date" }))
+    expect(occasionInsight(dates)).toBe("Your most frequent occasion is date night (2 of 2 outfits).")
+  })
 })
 
 // Home's statistics row: "14 outfits this month · 4.1 average".

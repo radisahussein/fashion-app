@@ -2,7 +2,7 @@ import { notFound } from "next/navigation"
 import { Pencil } from "lucide-react"
 import { getOutfitLog } from "@/lib/db/outfit-logs"
 import { formatDay } from "@/lib/dates"
-import { capitalize } from "@/lib/utils"
+import { occasionLabel } from "@/lib/schemas/outfit-log"
 import { GarmentRow } from "@/components/closet/garment-tile"
 import { HeaderLink, PageHeader } from "@/components/layout/page-header"
 import { Section } from "@/components/layout/section"
@@ -35,7 +35,7 @@ export default async function OutfitLogDetailPage({ params }: Props) {
       >
         {(log.occasion || log.rating) && (
           <p className="mt-1 flex items-center gap-3 text-body text-ink-2">
-            {log.occasion && capitalize(log.occasion)}
+            {log.occasion && occasionLabel(log.occasion)}
             <Rating value={log.rating} full />
           </p>
         )}

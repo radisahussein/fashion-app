@@ -12,12 +12,11 @@ import { Input, Textarea } from "@/components/ui/input"
 import { FieldError, Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
 import { formatDay } from "@/lib/dates"
-import { capitalize } from "@/lib/utils"
 import { PhotoPicker } from "@/components/ui/photo-picker"
 import { ItemSelector } from "./item-selector"
 import { RatingStars } from "./rating-stars"
 import { RuleCheck } from "./rule-check"
-import { outfitLogSchema, OCCASIONS, type OutfitLogFormValues } from "@/lib/schemas/outfit-log"
+import { outfitLogSchema, occasionLabel, OCCASIONS, type OutfitLogFormValues } from "@/lib/schemas/outfit-log"
 import { createOutfitLogAction, updateOutfitLogAction } from "@/app/actions/outfit-logs"
 import type { ClothingItem, Lookbook, OutfitLog } from "@/types"
 
@@ -157,7 +156,7 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today, t
                   on={field.value === occasion}
                   onClick={() => field.onChange(field.value === occasion ? "" : occasion)}
                 >
-                  {capitalize(occasion)}
+                  {occasionLabel(occasion)}
                 </Chip>
               ))}
             </div>

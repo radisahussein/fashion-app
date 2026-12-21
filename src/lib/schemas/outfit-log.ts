@@ -1,9 +1,13 @@
 import { z } from "zod"
+import { capitalize } from "@/lib/utils"
 
 export const OCCASIONS = [
   "casual", "campus", "work", "formal", "festival",
   "gym", "date", "travel", "home", "other",
 ] as const
+
+/** How an occasion reads. "Date" alone reads as the log's date, so that one is "Date night". */
+export const occasionLabel = (occasion: string) => (occasion === "date" ? "Date night" : capitalize(occasion))
 
 export const outfitLogSchema = z.object({
   worn_date: z.string().min(1, "Date is required"),
