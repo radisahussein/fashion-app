@@ -10,15 +10,12 @@ const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], axe
 
 export const metadata: Metadata = {
   title: "Wardrobe",
-  description: "Personal fashion & outfit tracker",
+  description: "A paper journal for your closet: log outfits, plan from lookbooks and track the laundry.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
     title: "Wardrobe",
-  },
-  icons: {
-    apple: "/icons/icon-192.png",
   },
 }
 
