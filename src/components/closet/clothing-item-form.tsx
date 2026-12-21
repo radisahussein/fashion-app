@@ -4,8 +4,9 @@ import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Button } from "@/components/ui/button"
-import { Input, Select, Textarea } from "@/components/ui/input"
+import { Chip } from "@/components/ui/chip"
+import { FormBar } from "@/components/ui/form-bar"
+import { Input, Textarea } from "@/components/ui/input"
 import { FieldError, Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
 import { capitalize } from "@/lib/utils"
@@ -62,13 +63,10 @@ export function ClothingItemForm({ item }: Props) {
       }
 
       toast(item ? "Changes saved" : "Item added")
-      router.push("/closet")
+      router.push(item ? `/closet/${item.id}` : "/closet")
       router.refresh()
     })
   }
-
-  const invalid = (field: keyof ClothingItemFormValues) =>
-    errors[field] ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {}
 
   return (
     <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -79,38 +77,48 @@ export function ClothingItemForm({ item }: Props) {
 
       <div className="space-y-1.5">
         <Label htmlFor="name">Name</Label>
-        <Input id="name" {...register("name")} placeholder="White linen shirt" {...invalid("name")} />
+        <Input
+          id="name"
+          {...register("name")}
+          placeholder="White linen shirt"
+          {...(errors.name && { "aria-invalid": true, "aria-describedby": "name-error" })}
+        />
         {errors.name && <FieldError id="name-error">{errors.name.message}</FieldError>}
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="category">Category</Label>
-        <Select id="category" {...register("category")} {...invalid("category")}>
-          {CATEGORIES.map((cat) => (
-            <option key={cat} value={cat}>
-              {capitalize(cat)}
-            </option>
-          ))}
-        </Select>
-        {errors.category && <FieldError id="category-error">{errors.category.message}</FieldError>}
+        <Label id="category-label">Category</Label>
+        <Controller
+          name="category"
+          control={control}
+          render={({ field }) => (
+            <div role="radiogroup" aria-labelledby="category-label" className="flex flex-wrap gap-2">
+              <input type="hidden" name="category" value={field.value} />
+              {CATEGORIES.map((category) => (
+                <Chip key={category} role="radio" on={field.value === category} onClick={() => field.onChange(category)}>
+                  {capitalize(category)}
+                </Chip>
+              ))}
+            </div>
+          )}
+        />
       </div>
 
       <div className="space-y-1.5">
-        <Label>Colors</Label>
+        <Label id="colors-label">Colors</Label>
         <Controller
           name="colors"
           control={control}
           render={({ field }) => (
             <>
-              {/* hidden inputs so formData picks up colors */}
               {field.value.map((c) => (
                 <input key={c} type="hidden" name="colors" value={c} />
               ))}
-              <ColorPicker value={field.value} onChange={field.onChange} />
+              <ColorPicker value={field.value} onChange={field.onChange} errorId={errors.colors && "colors-error"} />
             </>
           )}
         />
-        {errors.colors && <FieldError>{errors.colors.message}</FieldError>}
+        {errors.colors && <FieldError id="colors-error">{errors.colors.message}</FieldError>}
       </div>
 
       <div className="space-y-1.5">
@@ -120,18 +128,19 @@ export function ClothingItemForm({ item }: Props) {
         <Input id="brand" {...register("brand")} placeholder="Uniqlo" />
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="size" optional>
-          Size
-        </Label>
-        <Input id="size" {...register("size")} placeholder="M / 32 / EU 42" />
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="date_purchased" optional>
-          Date purchased
-        </Label>
-        <Input id="date_purchased" {...register("date_purchased")} type="date" />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="size" optional>
+            Size
+          </Label>
+          <Input id="size" {...register("size")} placeholder="M / 32 / EU 42" />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="date_purchased" optional>
+            Purchased
+          </Label>
+          <Input id="date_purchased" {...register("date_purchased")} type="date" />
+        </div>
       </div>
 
       <div className="space-y-1.5">
@@ -147,14 +156,7 @@ export function ClothingItemForm({ item }: Props) {
         </div>
       )}
 
-      <div className="flex gap-3">
-        <Button type="button" variant="secondary" className="flex-1" onClick={() => router.back()}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={isPending} aria-busy={isPending} className="flex-1">
-          {isPending ? "Saving…" : item ? "Save changes" : "Add item"}
-        </Button>
-      </div>
+      <FormBar pending={isPending}>{item ? "Save changes" : "Add item"}</FormBar>
     </form>
   )
 }

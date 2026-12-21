@@ -34,7 +34,7 @@ interface Props {
   onChange: (photo: File | null) => void
 }
 
-/** A 3:4 well that opens the camera or library; once filled, Replace and Remove sit beside it. */
+/** A wide well that opens the camera or library; once filled, the 3:4 photo with Replace and Remove beside it. */
 export function PhotoPicker({ initialUrl, label, alt, onChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState(initialUrl)
@@ -81,7 +81,7 @@ export function PhotoPicker({ initialUrl, label, alt, onChange }: Props) {
           <button
             type="button"
             onClick={open}
-            className="press flex aspect-[3/4] w-36 shrink-0 flex-col items-center justify-center gap-2 rounded-md border border-dashed border-line-strong bg-sunken text-label font-medium text-ink-2"
+            className="press flex h-32 w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed border-line-strong bg-sunken text-label font-medium text-ink-2"
           >
             <Camera size={24} strokeWidth={1.75} aria-hidden />
             {label}

@@ -13,10 +13,12 @@ const PRESETS = Object.keys(SWATCHES)
 interface Props {
   value: string[]
   onChange: (colors: string[]) => void
+  /** The id of the error under the picker, when there is one. */
+  errorId?: string
 }
 
 /** The named colours as swatch chips, then any custom words the item already has. */
-export function ColorPicker({ value, onChange }: Props) {
+export function ColorPicker({ value, onChange, errorId }: Props) {
   const [custom, setCustom] = useState("")
 
   function toggle(color: string) {
@@ -31,7 +33,7 @@ export function ColorPicker({ value, onChange }: Props) {
 
   return (
     <div className="space-y-3">
-      <div role="group" aria-label="Colors" className="flex flex-wrap gap-2">
+      <div role="group" aria-labelledby="colors-label" aria-describedby={errorId} className="flex flex-wrap gap-2">
         {[...PRESETS, ...value.filter((c) => !PRESETS.includes(c))].map((color) => (
           <Chip key={color} on={value.includes(color)} swatch={color} onClick={() => toggle(color)}>
             {capitalize(color)}
