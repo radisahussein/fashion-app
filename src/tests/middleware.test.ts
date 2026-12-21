@@ -18,6 +18,16 @@ describe("proxy", () => {
     session.user = null
   })
 
+  it("shows a signed-out visitor the homepage at the front door", async () => {
+    expect(await visit("/")).toBe("https://wardrobe.test/welcome")
+    expect(await visit("/welcome")).toBeNull()
+  })
+
+  it("sends a signed-in person from the homepage to home", async () => {
+    session.user = { id: "00000000-0000-4000-8000-000000000001" }
+    expect(await visit("/welcome")).toBe("https://wardrobe.test/")
+  })
+
   it("sends a signed-out visitor to the sign-in page", async () => {
     expect(await visit("/closet")).toBe("https://wardrobe.test/login")
     expect(await visit("/api/composite/trigger")).toBe("https://wardrobe.test/login")

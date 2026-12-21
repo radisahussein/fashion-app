@@ -31,13 +31,14 @@ export async function proxy(request: NextRequest) {
 
   const { pathname } = request.nextUrl
 
-  if (!user && pathname !== "/login") {
+  // The homepage is the front door for a signed-out visitor; a deep link to anything else still asks to sign in.
+  if (!user && pathname !== "/login" && pathname !== "/welcome") {
     const url = request.nextUrl.clone()
-    url.pathname = "/login"
+    url.pathname = pathname === "/" ? "/welcome" : "/login"
     return NextResponse.redirect(url)
   }
 
-  if (user && pathname === "/login") {
+  if (user && (pathname === "/login" || pathname === "/welcome")) {
     const url = request.nextUrl.clone()
     url.pathname = "/"
     return NextResponse.redirect(url)

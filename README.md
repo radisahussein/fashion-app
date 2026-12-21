@@ -42,14 +42,15 @@ On a laptop the tab bar becomes a sidebar:
 ## How the code is organised
 
 ```
-src/app/          routes: login, and the signed-in screens under (app)/
+src/app/          routes: welcome (public homepage), login, and the signed-in screens under (app)/
 src/app/actions/  server actions, one file per area (clothing, outfit logs, lookbooks, laundry, auth)
 src/components/   screens' components by area, plus ui/ for shared controls
 src/lib/db/       every database query; the only place that talks to Supabase tables
 src/lib/schemas/  zod schemas that validate a form and the data behind it
 src/lib/statistics/  pure functions for suggestions, insights and wear counts
+src/lib/welcome/ the homepage's sample closet and chart helpers
 src/lib/dates.ts  today and yesterday in the person's time zone
-src/proxy.ts      redirects signed-out visitors to /login
+src/proxy.ts      sends signed-out visitors to the /welcome homepage (from /) or /login
 supabase/         migrations, seed.sql and the demo pictures
 ```
 
@@ -75,12 +76,13 @@ The seed always ends yesterday, counted in UTC, which is why the time zone above
 
 The app runs on Vercel's free plan with a free Supabase project.
 
-1. **Create the Supabase project.** In the SQL editor, run the files in `supabase/migrations/` in numeric order: `001` to `005`, then any newer file. Each file runs once. When you pull an update that adds a migration, run only the new one.
+1. **Create the Supabase project.** In the SQL editor, run the files in `supabase/migrations/` in numeric order: `001` to `006`, then any newer file. Each file runs once. When you pull an update that adds a migration, run only the new one.
 2. **Turn off sign-ups.** In Authentication, Sign In / Providers, switch off "Allow new users to sign up", otherwise anyone who finds the URL can create an account. Add each person yourself under Authentication, Users, Add user.
 3. **Import the repository on Vercel** and set three environment variables:
    - `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, from the project's API settings.
    - `NEXT_PUBLIC_TIME_ZONE`, an IANA zone such as `Asia/Singapore`. It decides what "today" means. Vercel runs in UTC, so without it a late-evening log lands on the wrong day.
-4. **Add it to the home screen.** On an iPhone, open the site in Safari and choose Share, Add to Home Screen.
+4. **Read the account requests.** Signed-out visitors land on `/welcome`, which has a form that adds a row to the `account_requests` table. Read it in the Table editor and add each person under Authentication, Users. Visitors can add a row but never read one. To add a bot check, create a Cloudflare Turnstile widget and set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`; the form works without them.
+5. **Add it to the home screen.** On an iPhone, open the site in Safari and choose Share, Add to Home Screen.
 
 Photos are stored in three public buckets under random file names, so anyone holding a photo's link can open it. Row-level security still limits who can list, write or delete.
 
@@ -94,7 +96,7 @@ npm run build      # production build
 
 The same three steps run in GitHub Actions on pushes and pull requests to `main`. The build there uses placeholder Supabase values, so the workflow needs no secrets. A Husky pre-commit hook runs `npm test`.
 
-Tests cover the pure logic against a fixture that mirrors `supabase/seed.sql`: suggestions, insights and wear counts, laundry status, lookbook rules, date handling and the form schemas. Others drive real code without a server: the sign-in redirect in `src/proxy.ts`, the item form keeping what was typed when a save cannot reach the server, the outfit form asking for a day once today is logged, and the laundry form taking you to a pickup date that comes before drop-off.
+Tests cover the pure logic against a fixture that mirrors `supabase/seed.sql`: suggestions, insights and wear counts, laundry status, lookbook rules, date handling and the form schemas. Others drive real code without a server: the sign-in redirect in `src/proxy.ts` and the homepage's demos and request form, the item form keeping what was typed when a save cannot reach the server, the outfit form asking for a day once today is logged, and the laundry form taking you to a pickup date that comes before drop-off.
 
 ## Known limits
 
