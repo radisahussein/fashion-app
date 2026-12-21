@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react"
 import Image from "next/image"
-import { Camera, X } from "lucide-react"
+import { Camera } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { FieldError } from "@/components/ui/label"
 
 const MAX_SIDE = 1600
 
@@ -28,12 +30,12 @@ interface Props {
   initialUrl: string | null
   label: string
   alt: string
-  className: string
   /** A shrunk photo when one is picked, null when the photo is removed. */
   onChange: (photo: File | null) => void
 }
 
-export function PhotoPicker({ initialUrl, label, alt, className, onChange }: Props) {
+/** A 3:4 well that opens the camera or library; once filled, Replace and Remove sit beside it. */
+export function PhotoPicker({ initialUrl, label, alt, onChange }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState(initialUrl)
   const [error, setError] = useState<string | null>(null)
@@ -47,45 +49,48 @@ export function PhotoPicker({ initialUrl, label, alt, className, onChange }: Pro
       setError(null)
       onChange(photo)
     } catch {
-      setError("Could not read this photo. Try another one.")
+      setError("Couldn't read this photo. Try another one.")
     }
   }
 
-  function remove(e: React.MouseEvent) {
-    e.stopPropagation()
+  function remove() {
     setPreview(null)
     if (inputRef.current) inputRef.current.value = ""
     onChange(null)
   }
 
+  const open = () => inputRef.current?.click()
   return (
-    <>
-      <div
-        className={`${className} rounded-2xl border-2 border-dashed border-border bg-muted flex items-center justify-center cursor-pointer relative overflow-hidden`}
-        onClick={() => inputRef.current?.click()}
-      >
+    <div className="space-y-2">
+      <div className="flex items-end gap-4">
         {preview ? (
           <>
-            <Image src={preview} alt={alt} fill className="object-cover" />
-            <button
-              type="button"
-              aria-label="Remove photo"
-              className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/50 text-white flex items-center justify-center"
-              onClick={remove}
-            >
-              <X size={12} />
-            </button>
+            <div className="relative aspect-[3/4] w-36 shrink-0 overflow-hidden rounded-md bg-sunken">
+              <Image src={preview} alt={alt} fill sizes="144px" className="object-contain" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Button type="button" variant="secondary" onClick={open}>
+                Replace
+              </Button>
+              <Button type="button" variant="danger" onClick={remove}>
+                Remove
+              </Button>
+            </div>
           </>
         ) : (
-          <div className="flex flex-col items-center gap-2 text-muted-foreground">
-            <Camera size={24} strokeWidth={1.5} />
-            <span className="text-xs">{label}</span>
-          </div>
+          <button
+            type="button"
+            onClick={open}
+            className="press flex aspect-[3/4] w-36 shrink-0 flex-col items-center justify-center gap-2 rounded-md border border-dashed border-line-strong bg-sunken text-label font-medium text-ink-2"
+          >
+            <Camera size={24} strokeWidth={1.75} aria-hidden />
+            {label}
+          </button>
         )}
       </div>
       {/* Unnamed on purpose: the form sends the shrunk copy, never the original file. */}
       <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={pick} />
-      {error && <p className="text-xs text-destructive mt-1.5">{error}</p>}
-    </>
+      {error && <FieldError>{error}</FieldError>}
+    </div>
   )
 }

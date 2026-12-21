@@ -1,18 +1,19 @@
 import Link from "next/link"
-import { ChevronRight } from "lucide-react"
 
+/** A titled part of a page. No card around it: a grouped list inside brings its own surface. */
 export function Section({ title, href, children }: { title: string; href?: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-card border border-border p-4 shadow-[0_2px_12px_rgba(45,38,38,0.06)] space-y-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{title}</p>
+    <section className="space-y-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-heading font-semibold">{title}</h2>
         {href && (
-          <Link href={href} className="text-muted-foreground">
-            <ChevronRight size={14} />
+          // The padding takes the hit area to 44px without moving the baseline.
+          <Link href={href} className="-mx-2 -my-3 rounded-md px-2 py-3 text-label font-medium text-accent">
+            See all
           </Link>
         )}
       </div>
       {children}
-    </div>
+    </section>
   )
 }
