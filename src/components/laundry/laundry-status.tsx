@@ -1,6 +1,7 @@
 import { Check, TriangleAlert, WashingMachine } from "lucide-react"
 import { statusText } from "@/lib/laundry/status"
 import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
 import type { LaundrySession } from "@/types"
 
 const LOOK = {
@@ -10,10 +11,10 @@ const LOOK = {
 } as const
 
 /** The session's state as a chip: amber while at the laundry, sage when all back, brick when missing. */
-export function LaundryStatus({ session }: { session: LaundrySession }) {
+export function LaundryStatus({ session, className }: { session: LaundrySession; className?: string }) {
   const { tone, icon } = LOOK[session.status]
   return (
-    <Badge tone={tone} icon={icon} className="tabular-nums">
+    <Badge tone={tone} icon={icon} className={cn("tabular-nums", className)}>
       {statusText(session.status, session.items ?? [])}
     </Badge>
   )

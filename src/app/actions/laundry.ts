@@ -15,7 +15,7 @@ export async function createLaundrySessionAction(formData: FormData) {
 
     if (!location_name?.trim()) return { error: "Location name is required" }
     if (!start_date) return { error: "Start date is required" }
-    if (end_date && end_date < start_date) return { error: "Pickup date can't be before drop-off" }
+    if (end_date && end_date < start_date) return { error: "Pick a pickup date on or after drop-off", field: "end_date" }
 
     const price = priceRaw ? parseFloat(priceRaw) : null
     const weight_kg = weightRaw ? parseFloat(weightRaw) : null
@@ -28,7 +28,7 @@ export async function createLaundrySessionAction(formData: FormData) {
     revalidatePath("/closet")
     return { id: session.id }
   } catch {
-    return { error: "Failed to create laundry session" }
+    return { error: "Couldn't start the session. Check your connection, then try again." }
   }
 }
 

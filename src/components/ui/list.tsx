@@ -18,6 +18,10 @@ interface RowProps {
   className?: string
 }
 
+/** A list item with the hairline above it, inset 16px; every row of a List uses it. */
+export const listItem =
+  "relative not-first:before:absolute not-first:before:inset-x-0 not-first:before:left-4 not-first:before:top-0 not-first:before:border-t not-first:before:border-line"
+
 export function ListRow({ title, detail, leading, trailing, href, className }: RowProps) {
   const body = (
     <>
@@ -32,7 +36,7 @@ export function ListRow({ title, detail, leading, trailing, href, className }: R
   )
   const row = cn("flex min-h-14 items-center gap-3 px-4 py-3", className)
   return (
-    <li className="relative not-first:before:absolute not-first:before:inset-x-0 not-first:before:left-4 not-first:before:top-0 not-first:before:border-t not-first:before:border-line">
+    <li className={listItem}>
       {href ? (
         <Link href={href} className={cn(row, "transition-colors active:bg-sunken hover:bg-sunken/60")}>
           {body}

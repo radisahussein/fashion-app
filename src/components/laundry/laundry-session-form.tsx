@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
+import { FormBar } from "@/components/ui/form-bar"
 import { Input, Textarea } from "@/components/ui/input"
 import { FieldError, Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
@@ -19,8 +19,9 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [selectedItems, setSelectedItems] = useState<string[]>([])
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ message: string; field?: string } | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const pickupError = error?.field === "end_date"
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -30,8 +31,8 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
 
     startTransition(async () => {
       const result = await createLaundrySessionAction(fd)
-      if ("error" in result) {
-        setError(result.error ?? "Unknown error")
+      if (result.error) {
+        setError({ message: result.error, field: result.field })
         return
       }
       toast("Session started")
@@ -44,58 +45,51 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
     <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-1.5">
         <Label htmlFor="location_name">Location</Label>
-        <Input
-          id="location_name"
-          name="location_name"
-          placeholder="Laundromat on Main St"
-          required
-        />
+        <Input id="location_name" name="location_name" placeholder="Laundromat on Main St" required />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="start_date">Drop-off date</Label>
+          <Label htmlFor="start_date">Drop-off</Label>
+          <Input id="start_date" name="start_date" type="date" defaultValue={today} required />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="end_date" optional>
+            Pickup
+          </Label>
           <Input
-            id="start_date"
-            name="start_date"
+            id="end_date"
+            name="end_date"
             type="date"
-            defaultValue={today}
-            required
+            {...(pickupError && { "aria-invalid": true, "aria-describedby": "end_date-error" })}
           />
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="end_date" optional>Pickup date</Label>
-          <Input id="end_date" name="end_date" type="date" />
-        </div>
       </div>
+      {pickupError && (
+        <div role="alert" className="-mt-4">
+          <FieldError id="end_date-error">{error.message}</FieldError>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="price" optional>Price</Label>
-          <Input
-            id="price"
-            name="price"
-            type="number"
-            min={0}
-            step="0.01"
-            placeholder="0.00"
-          />
+          <Label htmlFor="price" optional>
+            Price
+          </Label>
+          <Input id="price" name="price" type="number" inputMode="decimal" min={0} step="0.01" placeholder="0.00" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="weight_kg" optional>Weight (kg)</Label>
-          <Input
-            id="weight_kg"
-            name="weight_kg"
-            type="number"
-            min={0}
-            step="0.1"
-            placeholder="0.0"
-          />
+          <Label htmlFor="weight_kg" optional>
+            Weight (kg)
+          </Label>
+          <Input id="weight_kg" name="weight_kg" type="number" inputMode="decimal" min={0} step="0.1" placeholder="0.0" />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="notes" optional>Notes</Label>
+        <Label htmlFor="notes" optional>
+          Notes
+        </Label>
         <Textarea id="notes" name="notes" rows={2} placeholder="Anything to ask for at pickup" />
       </div>
 
@@ -108,24 +102,15 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
         )}
       </div>
 
-      {error && (
+      {error && !pickupError && (
         <div role="alert">
-          <FieldError>{error}</FieldError>
+          <FieldError>{error.message}</FieldError>
         </div>
       )}
 
-      <div className="flex gap-3">
-        <Button type="button" variant="secondary" className="flex-1" onClick={() => router.back()}>
-          Cancel
-        </Button>
-        <Button
-          type="submit"
-          disabled={isPending}
-          aria-busy={isPending} className="flex-1"
-        >
-          {isPending ? "Creating…" : "Start session"}
-        </Button>
-      </div>
+      <FormBar pending={isPending} pendingLabel="Starting…" count={selectedItems.length}>
+        Start session
+      </FormBar>
     </form>
   )
 }

@@ -10,7 +10,8 @@ export function LaundrySessionRow({ session }: { session: LaundrySession }) {
       href={`/laundry/${session.id}`}
       title={session.location_name}
       detail={`Dropped off ${formatDay(session.start_date)}`}
-      trailing={<LaundryStatus session={session} />}
+      // On a tinted row the chip's own soft fill would vanish into the tint, so it sits on the surface colour.
+      trailing={<LaundryStatus session={session} className={session.status !== "ongoing" ? "bg-surface" : undefined} />}
       className={statusRow(session)}
     />
   )

@@ -8,7 +8,7 @@ import { GarmentPicture } from "@/components/closet/garment-tile"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FieldError } from "@/components/ui/label"
-import { List } from "@/components/ui/list"
+import { List, listItem } from "@/components/ui/list"
 import { ConfirmButton } from "@/components/ui/sheet"
 import { toast } from "@/components/ui/toast"
 import { saveReturnsAction } from "@/app/actions/laundry"
@@ -18,6 +18,10 @@ interface Props {
   session: LaundrySession
 }
 
+// What a save would send, as one string, so the checklist can tell whether anything changed since the last save.
+const snapshot = (returned: Set<string>, notes: Record<string, string>) => JSON.stringify([[...returned].sort(), notes])
+
+/** Tick what came back, with a condition note for each; ending the session counts the rest as missing. */
 export function ReturnChecklist({ session }: Props) {
   const router = useRouter()
   const items = session.items ?? []
@@ -28,8 +32,10 @@ export function ReturnChecklist({ session }: Props) {
   const [notes, setNotes] = useState<Record<string, string>>(
     Object.fromEntries(items.map((i) => [i.clothing_item_id, i.condition_note ?? ""]))
   )
+  const [saved, setSaved] = useState(() => snapshot(returnedIds, notes))
   const [error, setError] = useState<string | null>(null)
   const missing = items.length - returnedIds.size
+  const changed = snapshot(returnedIds, notes) !== saved
 
   function toggle(id: string) {
     setReturnedIds((prev) => {
@@ -42,8 +48,13 @@ export function ReturnChecklist({ session }: Props) {
   function save(end: boolean) {
     startTransition(async () => {
       const result = await saveReturnsAction(session.id, { returnedIds: [...returnedIds], notes, end })
-      setError(result.error ?? null)
-      if (!result.error) toast(end ? "Session ended" : "Returned items saved")
+      if (result.error) {
+        setError("Couldn't save the returns. Check your connection, then try again.")
+        return
+      }
+      setError(null)
+      setSaved(snapshot(returnedIds, notes))
+      toast(end ? "Session ended" : "Returns saved")
       router.refresh()
     })
   }
@@ -54,7 +65,21 @@ export function ReturnChecklist({ session }: Props) {
 
   const end = { variant: "secondary", disabled: isPending, className: "flex-1", children: "End session" } as const
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
+      <div className="flex min-h-9 items-center justify-between gap-3">
+        <p className="text-label text-ink-2 tabular-nums" aria-live="polite">
+          {returnedIds.size} of {items.length} back
+        </p>
+        {missing > 0 && (
+          <Button
+            variant="quiet"
+            size="sm"
+            onClick={() => setReturnedIds(new Set(items.map((i) => i.clothing_item_id)))}
+          >
+            Mark all back
+          </Button>
+        )}
+      </div>
       <List>
         {items.map((li) => (
           <ReturnRow
@@ -74,7 +99,7 @@ export function ReturnChecklist({ session }: Props) {
         </div>
       )}
 
-      <div className="flex gap-3">
+      <div className="flex gap-3 pt-1">
         {session.status === "ongoing" &&
           (missing > 0 ? (
             <ConfirmButton
@@ -88,8 +113,8 @@ export function ReturnChecklist({ session }: Props) {
           ) : (
             <Button {...end} onClick={() => save(true)} />
           ))}
-        <Button onClick={() => save(false)} disabled={isPending} aria-busy={isPending} className="flex-1">
-          {isPending ? "Saving…" : "Save returned items"}
+        <Button onClick={() => save(false)} disabled={isPending || !changed} aria-busy={isPending} className="flex-1">
+          {isPending ? "Saving…" : "Save returns"}
         </Button>
       </div>
     </div>
@@ -107,7 +132,7 @@ interface RowProps {
 function ReturnRow({ item: { clothing_item: item }, returned, note, onToggle, onNote }: RowProps) {
   const name = item?.name ?? "Unknown item"
   return (
-    <li className="not-first:border-t not-first:border-line">
+    <li className={listItem}>
       <button
         type="button"
         role="checkbox"

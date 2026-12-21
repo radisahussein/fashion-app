@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils"
+import { listItem } from "@/components/ui/list"
 
 /** A static block in the shape of what loads; nothing pulses. */
 function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
@@ -15,7 +16,7 @@ function ListSkeleton({ rows = 5, thumb }: { rows?: number; thumb?: string }) {
   return (
     <div aria-hidden className="overflow-hidden rounded-lg border border-line bg-surface">
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex min-h-14 items-center gap-3 px-4 py-3 not-first:border-t not-first:border-line">
+        <div key={i} className={cn(listItem, "flex min-h-14 items-center gap-3 px-4 py-3")}>
           {thumb && <Skeleton className={cn("shrink-0 rounded-sm", thumb)} />}
           <div className="flex-1 space-y-2">
             <Skeleton className="h-4 w-1/2 rounded-sm" />
