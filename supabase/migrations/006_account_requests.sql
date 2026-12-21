@@ -23,9 +23,12 @@ CREATE POLICY "anyone_can_request_an_account"
 -- past 30 new requests in an hour it refuses more, keeping storage bounded under a flood. A flood can
 -- use up the hour's allowance and turn real visitors away until it passes.
 -- SECURITY DEFINER because visitors have no select policy, so a plain count would always read 0.
+-- The trigger stamps created_at itself: the public key may set any column, and a request dated in the
+-- past would dodge the count while one dated in the future would block every real request for good.
 CREATE FUNCTION account_requests_hourly_cap() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
+  NEW.created_at := now();
   IF (SELECT count(*) FROM account_requests WHERE created_at > now() - interval '1 hour') >= 30 THEN
     RAISE EXCEPTION 'Too many account requests this hour' USING ERRCODE = '54000';
   END IF;
