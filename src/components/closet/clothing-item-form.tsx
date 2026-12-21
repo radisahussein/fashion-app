@@ -148,13 +148,7 @@ export function ClothingItemForm({ item }: Props) {
         <Textarea id="notes" {...register("notes")} placeholder="Fit, care, where it came from" rows={3} />
       </div>
 
-      {serverError && (
-        <div role="alert">
-          <FieldError>{serverError}</FieldError>
-        </div>
-      )}
-
-      <FormBar pending={isPending}>{item ? "Save changes" : "Add item"}</FormBar>
+      <FormBar pending={isPending} error={serverError}>{item ? "Save changes" : "Add item"}</FormBar>
     </form>
   )
 }

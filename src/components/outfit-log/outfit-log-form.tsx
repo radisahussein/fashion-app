@@ -175,13 +175,7 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today }:
         {errors.worn_date && <FieldError id="worn_date-error">{errors.worn_date.message}</FieldError>}
       </div>
 
-      {serverError && (
-        <div role="alert">
-          <FieldError>{serverError}</FieldError>
-        </div>
-      )}
-
-      <FormBar pending={isPending} count={selectedItems.length}>
+      <FormBar pending={isPending} count={selectedItems.length} error={serverError}>
         {log ? "Save changes" : "Log outfit"}
       </FormBar>
     </form>

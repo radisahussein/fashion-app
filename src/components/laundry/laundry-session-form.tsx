@@ -105,13 +105,12 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
         )}
       </div>
 
-      {error && !pickupError && (
-        <div role="alert">
-          <FieldError>{error.message}</FieldError>
-        </div>
-      )}
-
-      <FormBar pending={isPending} pendingLabel="Starting…" count={selectedItems.length}>
+      <FormBar
+        pending={isPending}
+        pendingLabel="Starting…"
+        count={selectedItems.length}
+        error={pickupError ? null : error?.message}
+      >
         Start session
       </FormBar>
     </form>

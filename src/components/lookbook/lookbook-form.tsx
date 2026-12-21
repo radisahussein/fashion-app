@@ -150,13 +150,7 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
         )}
       </fieldset>
 
-      {serverError && (
-        <div role="alert">
-          <FieldError>{serverError}</FieldError>
-        </div>
-      )}
-
-      <FormBar pending={isPending} count={selectedItems.length}>
+      <FormBar pending={isPending} count={selectedItems.length} error={serverError}>
         {lookbook ? "Save changes" : "Create lookbook"}
       </FormBar>
     </form>
