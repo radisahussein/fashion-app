@@ -61,8 +61,9 @@ export function ItemSelector({ items, selected, onChange, inLaundry = [] }: Prop
 
 function CategoryChips({ items, value, onChange }: { items: ClothingItem[]; value?: Category; onChange: (category?: Category) => void }) {
   const present = CATEGORIES.filter((c) => items.some((item) => item.category === c))
+  // py-1 keeps the chips' tap reach inside the scroller, which would otherwise scroll by it; -my-1 keeps the height.
   return (
-    <div role="radiogroup" aria-label="Show" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:flex-wrap lg:mx-0 lg:px-0">
+    <div role="radiogroup" aria-label="Show" className="-mx-5 -my-1 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] md:flex-wrap lg:mx-0 lg:px-0">
       <Chip role="radio" on={!value} onClick={() => onChange(undefined)}>
         All
       </Chip>

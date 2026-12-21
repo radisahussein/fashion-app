@@ -3,9 +3,12 @@ import { cva } from "class-variance-authority"
 import { SWATCHES } from "@/lib/colors"
 import { cn } from "@/lib/utils"
 
-/** 36px tall so rows of chips stay compact; the 8px gaps keep each clear of its neighbours. */
+/**
+ * 36px tall so rows of chips stay compact; an invisible 4px reach above and below makes each a 44px
+ * tap target, and the 8px gaps between rows keep those reaches from overlapping.
+ */
 export const chip = cva(
-  "press inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-label font-medium text-ink",
+  "press relative inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-label font-medium text-ink after:absolute after:inset-x-0 after:-inset-y-1",
   { variants: { on: { true: "border-accent bg-accent-soft", false: "border-line bg-surface" } } }
 )
 
