@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { Check } from "lucide-react"
 import { capitalize, cn } from "@/lib/utils"
 import { GarmentPicture } from "@/components/closet/garment-tile"
+import { Section, sectionAction } from "@/components/layout/section"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FieldError } from "@/components/ui/label"
@@ -60,26 +61,29 @@ export function ReturnChecklist({ session }: Props) {
   }
 
   if (items.length === 0) {
-    return <p className="text-body text-ink-2">No items in this session.</p>
+    return (
+      <Section title="Return checklist">
+        <p className="text-body text-ink-2">No items in this session.</p>
+      </Section>
+    )
   }
 
   const end = { variant: "secondary", disabled: isPending, className: "flex-1", children: "End session" } as const
   return (
-    <div className="space-y-3">
-      <div className="flex min-h-9 items-center justify-between gap-3">
-        <p className="text-label text-ink-2 tabular-nums" aria-live="polite">
-          {returnedIds.size} of {items.length} back
-        </p>
-        {missing > 0 && (
-          <Button
-            variant="quiet"
-            size="sm"
+    <Section
+      title="Return checklist"
+      action={
+        missing > 0 && (
+          <button
+            type="button"
             onClick={() => setReturnedIds(new Set(items.map((i) => i.clothing_item_id)))}
+            className={sectionAction}
           >
             Mark all back
-          </Button>
-        )}
-      </div>
+          </button>
+        )
+      }
+    >
       <List>
         {items.map((li) => (
           <ReturnRow
@@ -117,7 +121,7 @@ export function ReturnChecklist({ session }: Props) {
           {isPending ? "Saving…" : "Save returns"}
         </Button>
       </div>
-    </div>
+    </Section>
   )
 }
 

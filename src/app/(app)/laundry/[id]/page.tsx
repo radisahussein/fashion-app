@@ -4,7 +4,6 @@ import { formatDay } from "@/lib/dates"
 import { LaundryStatus } from "@/components/laundry/laundry-status"
 import { ReturnChecklist } from "@/components/laundry/return-checklist"
 import { PageHeader } from "@/components/layout/page-header"
-import { Section } from "@/components/layout/section"
 import { DeleteButton } from "@/components/ui/delete-button"
 import { List, ListRow } from "@/components/ui/list"
 import { deleteLaundrySessionAction } from "@/app/actions/laundry"
@@ -39,9 +38,7 @@ export default async function LaundrySessionPage({ params }: Props) {
           ))}
         </List>
         {session.notes && <p className="text-body whitespace-pre-line">{session.notes}</p>}
-        <Section title="Return checklist">
-          <ReturnChecklist session={session} />
-        </Section>
+        <ReturnChecklist session={session} />
         <DeleteButton
           id={id}
           action={deleteLaundrySessionAction}
