@@ -21,10 +21,12 @@ interface Props {
 export function ItemSelector({ items, selected, onChange, inLaundry = [] }: Props) {
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState<Category>()
+  // What was picked when the form opened leads, so an edit starts on the outfit; later picks stay where they are.
+  const [pickedAtOpen] = useState(() => new Set(selected))
   const words = query.trim().toLowerCase()
-  const shown = items.filter(
-    (item) => (!category || item.category === category) && `${item.name} ${item.category}`.toLowerCase().includes(words)
-  )
+  const shown = items
+    .filter((item) => (!category || item.category === category) && `${item.name} ${item.category}`.toLowerCase().includes(words))
+    .sort((a, b) => Number(pickedAtOpen.has(b.id)) - Number(pickedAtOpen.has(a.id)))
 
   function toggle(id: string) {
     onChange(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id])
