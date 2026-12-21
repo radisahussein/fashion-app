@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { FieldError, Label } from "@/components/ui/label"
 
 export function LoginForm() {
   const router = useRouter()
@@ -25,51 +25,50 @@ export function LoginForm() {
     setLoading(false)
 
     if (error) {
-      setError("Invalid email or password")
+      setError("That email and password don't match. Check both, then try again.")
     } else {
       router.push("/")
       router.refresh()
     }
   }
 
+  const invalid = error ? { "aria-invalid": true, "aria-describedby": "login-error" } : {}
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="rounded-2xl bg-card border border-border p-6 space-y-4 shadow-[0_2px_12px_rgba(45,38,38,0.06)]"
-    >
+    <form onSubmit={handleSubmit} className="mt-8 space-y-5">
       <div className="space-y-1.5">
-        <Label htmlFor="email" className="text-sm font-medium">Email</Label>
+        <Label htmlFor="email">Email</Label>
         <Input
           id="email"
           type="email"
+          autoComplete="email"
           placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="rounded-xl"
+          {...invalid}
         />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="password" className="text-sm font-medium">Password</Label>
+        <Label htmlFor="password">Password</Label>
         <Input
           id="password"
           type="password"
-          placeholder="••••••••"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          className="rounded-xl"
+          {...invalid}
         />
       </div>
 
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && (
+        <div role="alert">
+          <FieldError id="login-error">{error}</FieldError>
+        </div>
+      )}
 
-      <Button
-        type="submit"
-        disabled={loading}
-        className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
-      >
+      <Button type="submit" disabled={loading} aria-busy={loading} className="w-full">
         {loading ? "Signing in…" : "Sign in"}
       </Button>
     </form>

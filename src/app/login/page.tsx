@@ -2,18 +2,10 @@ import { LoginForm } from "@/components/auth/login-form"
 
 export default function LoginPage() {
   return (
-    <main className="min-h-[100dvh] flex items-center justify-center px-6 bg-background">
-      <div className="w-full max-w-sm space-y-8">
-        <div className="text-center space-y-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Wardrobe
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Your personal outfit tracker
-          </p>
-        </div>
-        <LoginForm />
-      </div>
+    <main className="mx-auto min-h-dvh max-w-[22rem] px-5 pt-[24dvh] pb-12">
+      <h1 className="type-display">Wardrobe</h1>
+      <p className="mt-1 text-body text-ink-2">Sign in to your closet.</p>
+      <LoginForm />
     </main>
   )
 }
