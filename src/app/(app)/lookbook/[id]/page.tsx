@@ -1,15 +1,15 @@
 import { notFound } from "next/navigation"
 import { Pencil } from "lucide-react"
 import { getLookbook } from "@/lib/db/lookbooks"
-import { validateLookbookRequirements } from "@/lib/lookbook/requirements"
-import { capitalize } from "@/lib/utils"
+import { checkRules } from "@/lib/lookbook/requirements"
 import { GarmentRow } from "@/components/closet/garment-tile"
 import { HeaderLink, PageHeader } from "@/components/layout/page-header"
 import { Section } from "@/components/layout/section"
-import { CompositePreview } from "@/components/lookbook/composite-preview"
-import { RequirementViolations } from "@/components/lookbook/requirement-violations"
+import { RuleList } from "@/components/lookbook/rule-list"
+import { SavePicture } from "@/components/lookbook/save-picture"
+import { OutfitFlatLay } from "@/components/outfit-log/outfit-flat-lay"
 import { DeleteButton } from "@/components/ui/delete-button"
-import { List, ListRow } from "@/components/ui/list"
+import { List } from "@/components/ui/list"
 import { deleteLookbookAction } from "@/app/actions/lookbooks"
 
 interface Props {
@@ -22,13 +22,7 @@ export default async function LookbookDetailPage({ params }: Props) {
   if (!lookbook) notFound()
 
   const items = lookbook.items ?? []
-  const violations = validateLookbookRequirements(items, lookbook.requirements)
-  const { min_accessories, min_colors, required_categories } = lookbook.requirements
-  const rules = [
-    ["At least this many accessories", min_accessories],
-    ["At least this many colors", min_colors],
-    ["Required", required_categories?.map(capitalize).join(", ")],
-  ].filter((rule): rule is [string, string | number] => rule[1] !== undefined && rule[1] !== "")
+  const rules = checkRules(items, lookbook.requirements)
 
   return (
     <main className="mx-auto max-w-list">
@@ -45,18 +39,14 @@ export default async function LookbookDetailPage({ params }: Props) {
       </PageHeader>
 
       <div className="grid gap-6 md:grid-cols-[5fr_7fr] md:items-start">
-        <div className="md:sticky md:top-8">
-          <CompositePreview lookbookId={id} compositeUrl={lookbook.composite_image_url} hasPhotos={items.some((i) => i.photo_url)} />
+        <div className="space-y-3 md:sticky md:top-8">
+          <OutfitFlatLay items={items} label={`${lookbook.name}, laid out`} sizes="(min-width: 768px) 300px, 100vw" />
+          {items.some((i) => i.photo_url) && <SavePicture lookbookId={id} savedUrl={lookbook.composite_image_url} />}
         </div>
         <div className="space-y-8">
-          <RequirementViolations violations={violations} />
           {rules.length > 0 && (
             <Section title="Rules">
-              <List>
-                {rules.map(([label, value]) => (
-                  <ListRow key={label} title={label} trailing={<span className="text-body text-ink-2 tabular-nums">{value}</span>} />
-                ))}
-              </List>
+              <RuleList rules={rules} />
             </Section>
           )}
           {items.length > 0 && (

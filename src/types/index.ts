@@ -68,11 +68,6 @@ export interface Lookbook {
 export type CreateLookbook = Omit<Lookbook, "id" | "user_id" | "created_at" | "updated_at" | "items">
 export type UpdateLookbook = Partial<CreateLookbook>
 
-export interface RequirementViolation {
-  rule: string
-  message: string
-}
-
 export interface OutfitStats {
   totalLogs: number
   insights: string[]

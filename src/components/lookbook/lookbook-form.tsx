@@ -4,15 +4,15 @@ import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { useForm, Controller, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Button } from "@/components/ui/button"
 import { Chip } from "@/components/ui/chip"
+import { FormBar } from "@/components/ui/form-bar"
 import { Input, Textarea } from "@/components/ui/input"
 import { FieldError, Label } from "@/components/ui/label"
 import { toast } from "@/components/ui/toast"
 import { capitalize } from "@/lib/utils"
 import { ItemSelector } from "@/components/outfit-log/item-selector"
-import { RequirementViolations } from "./requirement-violations"
-import { validateLookbookRequirements } from "@/lib/lookbook/requirements"
+import { RuleList } from "./rule-list"
+import { checkRules } from "@/lib/lookbook/requirements"
 import { lookbookSchema, type LookbookFormValues } from "@/lib/schemas/lookbook"
 import { createLookbookAction, updateLookbookAction } from "@/app/actions/lookbooks"
 import { CATEGORIES } from "@/lib/schemas/clothing"
@@ -48,7 +48,7 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
 
   const watchedReqs = watch(["min_accessories", "min_colors", "required_categories"])
   const selectedClothingItems = closetItems.filter((i) => selectedItems.includes(i.id))
-  const violations = validateLookbookRequirements(selectedClothingItems, {
+  const rules = checkRules(selectedClothingItems, {
     min_accessories: watchedReqs[0],
     min_colors: watchedReqs[1],
     required_categories: watchedReqs[2],
@@ -70,7 +70,7 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
       }
 
       toast(lookbook ? "Changes saved" : "Lookbook created")
-      router.push("/lookbook")
+      router.push(lookbook ? `/lookbook/${lookbook.id}` : "/lookbook")
       router.refresh()
     })
   }
@@ -144,9 +144,16 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
             }}
           />
         </div>
-      </fieldset>
 
-      {selectedItems.length > 0 && <RequirementViolations violations={violations} />}
+        {selectedItems.length > 0 && rules.length > 0 && (
+          <div className="space-y-1.5">
+            <p className="text-label text-ink-2">
+              Checked against the {selectedItems.length} picked {selectedItems.length === 1 ? "item" : "items"}
+            </p>
+            <RuleList rules={rules} />
+          </div>
+        )}
+      </fieldset>
 
       {serverError && (
         <div role="alert">
@@ -154,14 +161,9 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
         </div>
       )}
 
-      <div className="flex gap-3">
-        <Button type="button" variant="secondary" className="flex-1" onClick={() => router.back()}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={isPending} aria-busy={isPending} className="flex-1">
-          {isPending ? "Saving…" : lookbook ? "Save changes" : "Create lookbook"}
-        </Button>
-      </div>
+      <FormBar pending={isPending} count={selectedItems.length}>
+        {lookbook ? "Save changes" : "Create lookbook"}
+      </FormBar>
     </form>
   )
 }

@@ -1,42 +1,41 @@
-import type { ClothingItem, LookbookRequirements, RequirementViolation } from "@/types"
+import type { Category, ClothingItem, LookbookRequirements } from "@/types"
 
-export function validateLookbookRequirements(
-  items: ClothingItem[],
-  requirements: LookbookRequirements
-): RequirementViolation[] {
-  const violations: RequirementViolation[] = []
+export interface RuleResult {
+  label: string
+  /** How far a counted rule got: "1 of 2" while short, "4" once met. */
+  count?: string
+  met: boolean
+}
 
-  if (requirements.min_accessories !== undefined) {
-    const count = items.filter((i) => i.category === "accessory").length
-    if (count < requirements.min_accessories) {
-      violations.push({
-        rule: "min_accessories",
-        message: `Need at least ${requirements.min_accessories} accessor${requirements.min_accessories === 1 ? "y" : "ies"} (have ${count})`,
-      })
-    }
-  }
+const NAMED: Record<Category, string> = {
+  top: "a top",
+  bottom: "a bottom",
+  shoes: "shoes",
+  accessory: "an accessory",
+  outerwear: "outerwear",
+  dress: "a dress",
+}
 
-  if (requirements.min_colors !== undefined) {
-    const uniqueColors = new Set(items.flatMap((i) => i.colors)).size
-    if (uniqueColors < requirements.min_colors) {
-      violations.push({
-        rule: "min_colors",
-        message: `Need at least ${requirements.min_colors} colors (have ${uniqueColors})`,
-      })
-    }
-  }
+/** Every rule a lookbook sets, met or not, for an outfit of `items`. A rule set to 0 asks nothing and is left out. */
+export function checkRules(items: ClothingItem[], requirements: LookbookRequirements): RuleResult[] {
+  const present = new Set(items.map((i) => i.category))
+  const results: RuleResult[] = (requirements.required_categories ?? []).map((category) => ({
+    label: `Includes ${NAMED[category]}`,
+    met: present.has(category),
+  }))
 
-  if (requirements.required_categories?.length) {
-    const presentCategories = new Set(items.map((i) => i.category))
-    for (const cat of requirements.required_categories) {
-      if (!presentCategories.has(cat)) {
-        violations.push({
-          rule: "required_categories",
-          message: `Missing required category: ${cat}`,
-        })
-      }
-    }
-  }
+  const counted = (label: string, have: number, need: number) =>
+    results.push({ label, count: have >= need ? String(have) : `${have} of ${need}`, met: have >= need })
 
-  return violations
+  const { min_accessories: accessories, min_colors: colors } = requirements
+  if (accessories)
+    counted(
+      `At least ${accessories} ${accessories === 1 ? "accessory" : "accessories"}`,
+      items.filter((i) => i.category === "accessory").length,
+      accessories
+    )
+  if (colors)
+    counted(`At least ${colors} ${colors === 1 ? "color" : "colors"}`, new Set(items.flatMap((i) => i.colors)).size, colors)
+
+  return results
 }

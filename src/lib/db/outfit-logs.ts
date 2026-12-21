@@ -4,6 +4,7 @@ import { getClothingItems } from "@/lib/db/clothing"
 import { getActiveSessionItemIds } from "@/lib/db/laundry"
 import { getLookbooks } from "@/lib/db/lookbooks"
 import { shiftMonth } from "@/lib/dates"
+import { checkRules } from "@/lib/lookbook/requirements"
 import type { ClothingItem, OutfitLog, CreateOutfitLog } from "@/types"
 
 /** Every log, newest first, or only those worn in `month` (YYYY-MM). */
@@ -26,7 +27,7 @@ export async function getOutfitLogs(month?: string): Promise<OutfitLog[]> {
 export async function getLogFormOptions() {
   const [closetItems, laundryIds, lookbooks] = await Promise.all([getClothingItems(), getActiveSessionItemIds(), getLookbooks()])
   const ruleBooks = lookbooks
-    .filter((lb) => Object.keys(lb.requirements).length > 0)
+    .filter((lb) => checkRules([], lb.requirements).length > 0)
     .map(({ id, name, requirements }) => ({ id, name, requirements }))
   return { closetItems, inLaundry: [...laundryIds], ruleBooks }
 }
