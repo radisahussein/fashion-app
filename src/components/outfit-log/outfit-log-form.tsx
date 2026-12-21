@@ -70,8 +70,12 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today }:
 
       if (result.error) {
         const dateError = result.error.worn_date?.[0]
-        if (dateError) setError("worn_date", { message: dateError })
-        else setServerError("Couldn't save the outfit. Check the fields above, then try again.")
+        if (!dateError) {
+          setServerError("Couldn't save the outfit. Check the fields above, then try again.")
+          return
+        }
+        setChangingDate(true)
+        setError("worn_date", { message: dateError }, { shouldFocus: true })
         return
       }
 

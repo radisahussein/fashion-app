@@ -62,7 +62,7 @@ export function ItemSelector({ items, selected, onChange, inLaundry = [] }: Prop
 function CategoryChips({ items, value, onChange }: { items: ClothingItem[]; value?: Category; onChange: (category?: Category) => void }) {
   const present = CATEGORIES.filter((c) => items.some((item) => item.category === c))
   return (
-    <div role="radiogroup" aria-label="Show" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:px-0">
+    <div role="radiogroup" aria-label="Show" className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:flex-wrap lg:mx-0 lg:px-0">
       <Chip role="radio" on={!value} onClick={() => onChange(undefined)}>
         All
       </Chip>
@@ -86,7 +86,7 @@ function PickTile({ item, on, atLaundry, onToggle }: TileProps) {
   return (
     <button type="button" aria-pressed={on} onClick={onToggle} className="press block w-full text-left">
       <GarmentPicture item={item} sizes="120px" dimmed={atLaundry} className={cn("ring-accent transition-shadow", on && "ring-2")}>
-        {atLaundry && <InLaundryBadge className="absolute top-1.5 left-1.5" />}
+        {atLaundry && <InLaundryBadge className="absolute bottom-1.5 left-1.5" />}
         {on && (
           <span className="pop-in absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-white">
             <Check size={16} strokeWidth={2} aria-hidden />
