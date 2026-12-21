@@ -6,7 +6,7 @@ import type { LaundrySession } from "@/types"
 
 const LOOK = {
   ongoing: { tone: "amber", icon: WashingMachine, row: "" },
-  completed: { tone: "sage", icon: Check, row: "bg-sage-soft" },
+  completed: { tone: "sage", icon: Check, row: "" },
   partial: { tone: "brick", icon: TriangleAlert, row: "bg-brick-soft" },
 } as const
 
@@ -20,5 +20,5 @@ export function LaundryStatus({ session, className }: { session: LaundrySession;
   )
 }
 
-/** A finished session tints its whole row, so the list reads at a glance. */
+/** A session with items missing tints its whole row; one that came back whole stays quiet. */
 export const statusRow = (session: LaundrySession) => LOOK[session.status].row
