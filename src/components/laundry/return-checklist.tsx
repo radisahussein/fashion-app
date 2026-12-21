@@ -48,8 +48,8 @@ export function ReturnChecklist({ session }: Props) {
 
   function save(end: boolean) {
     startTransition(async () => {
-      const result = await saveReturnsAction(session.id, { returnedIds: [...returnedIds], notes, end })
-      if (result.error) {
+      const result = await saveReturnsAction(session.id, { returnedIds: [...returnedIds], notes, end }).catch(() => null)
+      if (!result || result.error) {
         setError("Couldn't save the returns. Check your connection, then try again.")
         return
       }

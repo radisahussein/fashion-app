@@ -8,7 +8,7 @@ import { toast } from "@/components/ui/toast"
 
 interface Props {
   id: string
-  /** A delete action; a result with an error key means it failed. */
+  /** A delete action; a result with an error key, or a throw such as a dropped connection, means it failed. */
   action: (id: string) => Promise<object>
   /** The button and the dialog's act, such as "Delete item". */
   label: string
@@ -28,7 +28,7 @@ export function DeleteButton({ id, action, label, question, description, done, r
 
   function remove() {
     startTransition(async () => {
-      const failed = "error" in (await action(id))
+      const failed = await action(id).then((result) => "error" in result, () => true)
       setFailed(failed)
       if (failed) return
       toast(done)

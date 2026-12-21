@@ -66,12 +66,12 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, today }:
     if (photo === null) formData.set("remove_photo", "true")
 
     startTransition(async () => {
-      const result = log ? await updateOutfitLogAction(log.id, formData) : await createOutfitLogAction(formData)
+      const result = await (log ? updateOutfitLogAction(log.id, formData) : createOutfitLogAction(formData)).catch(() => null)
 
-      if (result.error) {
-        const dateError = result.error.worn_date?.[0]
+      if (!result || result.error) {
+        const dateError = result?.error.worn_date?.[0]
         if (!dateError) {
-          setServerError("Couldn't save the outfit. Check the fields above, then try again.")
+          setServerError("Couldn't save the outfit. Check your connection, then try again.")
           return
         }
         setChangingDate(true)

@@ -60,12 +60,10 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
     selectedItems.forEach((id) => formData.append("item_ids", id))
 
     startTransition(async () => {
-      const result = lookbook
-        ? await updateLookbookAction(lookbook.id, formData)
-        : await createLookbookAction(formData)
+      const result = await (lookbook ? updateLookbookAction(lookbook.id, formData) : createLookbookAction(formData)).catch(() => null)
 
-      if ("error" in result) {
-        setServerError("Couldn't save the lookbook. Check the fields above, then try again.")
+      if (!result || "error" in result) {
+        setServerError("Couldn't save the lookbook. Check your connection, then try again.")
         return
       }
 

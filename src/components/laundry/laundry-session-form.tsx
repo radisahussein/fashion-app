@@ -30,9 +30,12 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
     selectedItems.forEach((id) => fd.append("item_ids", id))
 
     startTransition(async () => {
-      const result = await createLaundrySessionAction(fd)
-      if (result.error) {
-        setError({ message: result.error, field: result.field })
+      const result = await createLaundrySessionAction(fd).catch(() => null)
+      if (!result || result.error) {
+        setError({
+          message: result?.error ?? "Couldn't start the session. Check your connection, then try again.",
+          field: result?.field,
+        })
         return
       }
       toast("Session started")

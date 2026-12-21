@@ -53,12 +53,10 @@ export function ClothingItemForm({ item }: Props) {
     if (photo === null) formData.set("remove_photo", "true")
 
     startTransition(async () => {
-      const result = item
-        ? await updateClothingItemAction(item.id, formData)
-        : await createClothingItemAction(formData)
+      const result = await (item ? updateClothingItemAction(item.id, formData) : createClothingItemAction(formData)).catch(() => null)
 
-      if ("error" in result) {
-        setServerError("Couldn't save the item. Check the fields above, then try again.")
+      if (!result || "error" in result) {
+        setServerError("Couldn't save the item. Check your connection, then try again.")
         return
       }
 
