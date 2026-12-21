@@ -120,6 +120,18 @@ export default function WelcomePage() {
             Sign in
           </Link>
         </div>
+        <div className="mx-auto flex max-w-grid flex-wrap gap-x-6 gap-y-2 border-t border-line px-5 py-4 text-caption text-ink-2 lg:px-8">
+          <p>© {new Date().getFullYear()} Radisa Rachmadi</p>
+          <a href="mailto:radisahrachmadi@gmail.com" className="underline-offset-2 hover:underline">
+            radisahrachmadi@gmail.com
+          </a>
+          <a href="https://github.com/radisahussein" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/radisarachmadi" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+            LinkedIn
+          </a>
+        </div>
       </footer>
     </div>
   )
