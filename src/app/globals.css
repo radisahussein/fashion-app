@@ -231,7 +231,8 @@
   .toast {
     position: fixed;
     z-index: 50;
-    top: calc(0.75rem + env(safe-area-inset-top));
+    /* Above the phone's 3.5rem tab bar: the header row up top holds back links and actions. */
+    bottom: calc(4.25rem + env(safe-area-inset-bottom));
     left: 50%;
     display: flex;
     align-items: center;
@@ -254,18 +255,14 @@
   .toast[data-shown="false"] {
     visibility: hidden;
     opacity: 0;
-    transform: translateY(-0.75rem);
+    transform: translateY(0.75rem);
   }
   @media (min-width: 64rem) {
     .toast {
-      top: auto;
       left: auto;
       right: 2rem;
       bottom: 2rem;
       translate: none;
-    }
-    .toast[data-shown="false"] {
-      transform: translateY(0.75rem);
     }
   }
   @media (prefers-reduced-motion: reduce) {
