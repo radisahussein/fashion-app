@@ -36,6 +36,8 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
           message: result?.error ?? "Couldn't start the session. Check your connection, then try again.",
           field: result?.field,
         })
+        // Focus scrolls the field into view: on a laptop the button sits far below the pickup date.
+        if (result?.field) formRef.current?.querySelector<HTMLInputElement>(`#${result.field}`)?.focus()
         return
       }
       toast("Session started")
