@@ -11,7 +11,7 @@ I wrote it for myself and a friend, so it is small on purpose: one to five peopl
 
 ## The problem
 
-I kept repeating outfits without noticing, forgot the pieces I always mean to wear (a ring, a hat), and twice lost an item at a laundry service because nobody wrote down what went in. A notes app does not help with any of that. It needs the closet, the log and the laundry in one place, with the numbers worked out for you.
+I kept repeating outfits without noticing, forgot the pieces I always mean to wear (a ring, a hat), and lost clothes at a laundry service because nothing recorded what went in. A notes app does not help with any of that. It needs the closet, the log and the laundry in one place, with the numbers worked out for you.
 
 ## What it does
 
@@ -94,10 +94,10 @@ npm run build      # production build
 
 The same three steps run in GitHub Actions on every push and pull request. The build there uses placeholder Supabase values, so the workflow needs no secrets. A Husky pre-commit hook runs `npm test`.
 
-Tests cover the pure logic against a fixture that mirrors `supabase/seed.sql`: suggestions, insights and wear counts, laundry status, lookbook rules, date handling and the form schemas.
+Tests cover the pure logic against a fixture that mirrors `supabase/seed.sql`: suggestions, insights and wear counts, laundry status, lookbook rules, date handling and the form schemas. Two more drive real code without a server: the sign-in redirect in `src/proxy.ts`, and the item form keeping what was typed when a save cannot reach the server.
 
 ## Known limits
 
 - Replacing a photo leaves the old file in storage.
-- Statistics read every log in one request. That is fine for one person's year, not for ten.
+- Home and statistics read every log in one request, and Supabase returns at most 1,000 rows by default, so the counts stop growing after about three years of daily logs.
 - There is no password reset screen; the owner resets passwords in the Supabase dashboard.
