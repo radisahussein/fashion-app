@@ -1,33 +1,60 @@
 "use client"
 
-import { useTransition } from "react"
+import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { Trash2 } from "lucide-react"
+import { ConfirmButton } from "@/components/ui/sheet"
+import { FieldError } from "@/components/ui/label"
+import { toast } from "@/components/ui/toast"
 
 interface Props {
   id: string
-  action: (id: string) => Promise<unknown>
-  confirmText: string
+  /** A delete action; a result with an error key means it failed. */
+  action: (id: string) => Promise<object>
+  /** The button and the dialog's act, such as "Delete item". */
   label: string
+  /** The dialog's title, such as "Delete this item?" */
+  question: string
+  description?: string
+  /** The toast afterwards, such as "Item deleted". */
+  done: string
   redirectTo: string
 }
 
-export function DeleteButton({ id, action, confirmText, label, redirectTo }: Props) {
+/** The last thing on a detail page: a brick text button that asks in a dialog before it deletes. */
+export function DeleteButton({ id, action, label, question, description, done, redirectTo }: Props) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
+  const [failed, setFailed] = useState(false)
 
-  function handleDelete() {
-    if (!confirm(confirmText)) return
+  function remove() {
     startTransition(async () => {
-      await action(id)
+      const failed = "error" in (await action(id))
+      setFailed(failed)
+      if (failed) return
+      toast(done)
       router.push(redirectTo)
       router.refresh()
     })
   }
 
   return (
-    <button onClick={handleDelete} disabled={isPending} className="text-destructive disabled:opacity-50" aria-label={label}>
-      <Trash2 size={18} strokeWidth={1.5} />
-    </button>
+    <div className="border-t border-line pt-4">
+      <ConfirmButton
+        title={question}
+        description={description}
+        confirmLabel={label}
+        onConfirm={remove}
+        disabled={isPending}
+        aria-busy={isPending}
+        className="-ml-4"
+      >
+        {isPending ? "Deleting…" : label}
+      </ConfirmButton>
+      {failed && (
+        <div role="alert" className="mt-2">
+          <FieldError>Couldn&apos;t delete. Check your connection, then try again.</FieldError>
+        </div>
+      )}
+    </div>
   )
 }
