@@ -1,9 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import Image from "next/image"
 import { Check, Search } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { GarmentPicture } from "@/components/closet/garment-tile"
 import { InLaundryBadge } from "@/components/laundry/in-laundry-badge"
 import { cn } from "@/lib/utils"
 import type { ClothingItem } from "@/types"
@@ -35,58 +35,44 @@ export function ItemSelector({ items, selected, onChange, inLaundry = [] }: Prop
   return (
     <div className="space-y-3">
       <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search items…"
-          className="pl-8 rounded-xl h-9 text-sm"
-        />
+        <Search size={16} strokeWidth={1.75} aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-2" />
+        <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search items" aria-label="Search items" className="pl-10" />
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-xs text-muted-foreground text-center py-4">No items found</p>
+        <p className="py-4 text-center text-label text-ink-2">No items match “{query}”.</p>
       ) : (
-        <div className="grid grid-cols-3 gap-2 max-h-72 overflow-y-auto pb-1">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-x-3 gap-y-4">
           {filtered.map((item) => {
-            const isSelected = selected.includes(item.id)
+            const on = selected.includes(item.id)
+            const atLaundry = inLaundry.includes(item.id)
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => toggle(item.id)}
-                className={cn(
-                  "relative rounded-xl border overflow-hidden text-left transition-all",
-                  isSelected ? "border-primary ring-1 ring-primary" : "border-border"
-                )}
-              >
-                <div className="aspect-[3/4] bg-muted relative">
-                  {item.photo_url ? (
-                    <Image src={item.photo_url} alt={item.name} fill className="object-cover" sizes="120px" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-lg text-muted-foreground/30">{item.category.charAt(0).toUpperCase()}</span>
-                    </div>
-                  )}
-                  {inLaundry.includes(item.id) && <InLaundryBadge className="absolute top-1 left-1 text-[9px] px-1.5" />}
-                  {isSelected && (
-                    <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
-                      <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                        <Check size={11} className="text-white" />
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <p className="text-[10px] font-medium px-1.5 py-1 truncate">{item.name}</p>
-              </button>
+              <li key={item.id}>
+                <button type="button" aria-pressed={on} onClick={() => toggle(item.id)} className="press block w-full text-left">
+                  <GarmentPicture
+                    item={item}
+                    sizes="120px"
+                    dimmed={atLaundry}
+                    className={cn("ring-accent transition-shadow", on && "ring-2")}
+                  >
+                    {atLaundry && <InLaundryBadge className="absolute top-1.5 left-1.5" />}
+                    {on && (
+                      <span className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-accent text-white">
+                        <Check size={16} strokeWidth={2} aria-hidden />
+                      </span>
+                    )}
+                  </GarmentPicture>
+                  <p className="mt-1.5 line-clamp-2 text-label font-medium">{item.name}</p>
+                </button>
+              </li>
             )
           })}
-        </div>
+        </ul>
       )}
 
-      {selected.length > 0 && (
-        <p className="text-xs text-muted-foreground">{selected.length} item{selected.length !== 1 ? "s" : ""} selected</p>
-      )}
+      <p className="text-label text-ink-2 tabular-nums" aria-live="polite">
+        {selected.length} {selected.length === 1 ? "item" : "items"} picked
+      </p>
     </div>
   )
 }

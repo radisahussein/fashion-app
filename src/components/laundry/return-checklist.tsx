@@ -2,10 +2,15 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import Image from "next/image"
-import { CheckCircle, Circle } from "lucide-react"
+import { Check } from "lucide-react"
+import { capitalize, cn } from "@/lib/utils"
+import { GarmentPicture } from "@/components/closet/garment-tile"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { FieldError } from "@/components/ui/label"
+import { List } from "@/components/ui/list"
+import { ConfirmButton } from "@/components/ui/sheet"
+import { toast } from "@/components/ui/toast"
 import { saveReturnsAction } from "@/app/actions/laundry"
 import type { LaundryItem, LaundrySession } from "@/types"
 
@@ -35,21 +40,22 @@ export function ReturnChecklist({ session }: Props) {
   }
 
   function save(end: boolean) {
-    if (end && missing > 0 && !confirm(`End the session with ${missing} item${missing === 1 ? "" : "s"} missing?`)) return
     startTransition(async () => {
       const result = await saveReturnsAction(session.id, { returnedIds: [...returnedIds], notes, end })
       setError(result.error ?? null)
+      if (!result.error) toast(end ? "Session ended" : "Returned items saved")
       router.refresh()
     })
   }
 
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">No items in this session.</p>
+    return <p className="text-body text-ink-2">No items in this session.</p>
   }
 
+  const end = { variant: "secondary", disabled: isPending, className: "flex-1", children: "End session" } as const
   return (
-    <div className="space-y-3">
-      <div className="divide-y divide-border rounded-2xl border border-border overflow-hidden">
+    <div className="space-y-4">
+      <List>
         {items.map((li) => (
           <ReturnRow
             key={li.id}
@@ -60,17 +66,29 @@ export function ReturnChecklist({ session }: Props) {
             onNote={(note) => setNotes((prev) => ({ ...prev, [li.clothing_item_id]: note }))}
           />
         ))}
-      </div>
+      </List>
 
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && (
+        <div role="alert">
+          <FieldError>{error}</FieldError>
+        </div>
+      )}
 
       <div className="flex gap-3">
-        {session.status === "ongoing" && (
-          <Button variant="outline" onClick={() => save(true)} disabled={isPending} className="flex-1 rounded-xl">
-            End session
-          </Button>
-        )}
-        <Button onClick={() => save(false)} disabled={isPending} className="flex-1 rounded-xl">
+        {session.status === "ongoing" &&
+          (missing > 0 ? (
+            <ConfirmButton
+              {...end}
+              title={`End with ${missing} ${missing === 1 ? "item" : "items"} missing?`}
+              description="Items you haven't ticked will count as missing."
+              confirmLabel="End session"
+              cancelLabel="Not yet"
+              onConfirm={() => save(true)}
+            />
+          ) : (
+            <Button {...end} onClick={() => save(true)} />
+          ))}
+        <Button onClick={() => save(false)} disabled={isPending} aria-busy={isPending} className="flex-1">
           {isPending ? "Saving…" : "Save returned items"}
         </Button>
       </div>
@@ -87,45 +105,40 @@ interface RowProps {
 }
 
 function ReturnRow({ item: { clothing_item: item }, returned, note, onToggle, onNote }: RowProps) {
+  const name = item?.name ?? "Unknown item"
   return (
-    <div>
+    <li className="not-first:border-t not-first:border-line">
       <button
         type="button"
+        role="checkbox"
+        aria-checked={returned}
         onClick={onToggle}
-        aria-pressed={returned}
-        className="w-full flex items-center gap-3 px-4 py-3 active:bg-muted transition-colors text-left"
+        className="flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left transition-colors active:bg-sunken"
       >
-        <div className="w-10 h-12 rounded-lg bg-muted overflow-hidden relative shrink-0">
-          {item?.photo_url ? (
-            <Image src={item.photo_url} alt={item.name ?? ""} fill className="object-cover" sizes="40px" />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center">
-              <span className="text-sm text-muted-foreground/40 font-light">
-                {(item?.category ?? "?").charAt(0).toUpperCase()}
-              </span>
-            </div>
+        {item && <GarmentPicture item={item} sizes="40px" className="w-10 shrink-0 rounded-sm" />}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-body font-medium">{name}</span>
+          {item?.category && <span className="block text-label text-ink-2">{capitalize(item.category)}</span>}
+        </span>
+        <span
+          className={cn(
+            "flex size-6 shrink-0 items-center justify-center rounded-sm border transition-colors",
+            returned ? "border-sage bg-sage text-white" : "border-line-strong bg-surface"
           )}
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium truncate">{item?.name ?? "Unknown item"}</p>
-          {item?.category && <p className="text-xs text-muted-foreground capitalize">{item.category}</p>}
-        </div>
-        {returned
-          ? <CheckCircle size={20} strokeWidth={1.5} className="text-secondary shrink-0" />
-          : <Circle size={20} strokeWidth={1.5} className="text-muted-foreground shrink-0" />
-        }
+        >
+          {returned && <Check size={16} strokeWidth={2} aria-hidden />}
+        </span>
       </button>
       {returned && (
         <div className="px-4 pb-3">
           <Input
             value={note}
             onChange={(e) => onNote(e.target.value)}
-            placeholder="Condition, e.g. faded or small stain"
-            aria-label={`Condition of ${item?.name ?? "item"}`}
-            className="rounded-xl h-9 text-sm"
+            placeholder="Condition, such as a small stain"
+            aria-label={`Condition of ${name}`}
           />
         </div>
       )}
-    </div>
+    </li>
   )
 }

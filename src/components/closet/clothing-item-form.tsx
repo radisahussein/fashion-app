@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Input, Select, Textarea } from "@/components/ui/input"
+import { FieldError, Label } from "@/components/ui/label"
+import { toast } from "@/components/ui/toast"
+import { capitalize } from "@/lib/utils"
 import { PhotoPicker } from "@/components/ui/photo-picker"
 import { ColorPicker } from "./color-picker"
 import { clothingItemSchema, CATEGORIES, type ClothingItemFormValues } from "@/lib/schemas/clothing"
@@ -55,63 +57,46 @@ export function ClothingItemForm({ item }: Props) {
         : await createClothingItemAction(formData)
 
       if ("error" in result) {
-        setServerError("Please fix the errors above")
+        setServerError("Couldn't save the item. Check the fields above, then try again.")
         return
       }
 
+      toast(item ? "Changes saved" : "Item added")
       router.push("/closet")
       router.refresh()
     })
   }
 
+  const invalid = (field: keyof ClothingItemFormValues) =>
+    errors[field] ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {}
+
   return (
-    <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-6">
-      {/* Photo upload */}
-      <div>
-        <Label className="text-sm font-medium mb-2 block">Photo</Label>
-        <PhotoPicker
-          initialUrl={item?.photo_url ?? null}
-          label="Add photo"
-          alt="Preview"
-          className="aspect-[3/4] max-w-[180px]"
-          onChange={setPhoto}
-        />
+    <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <div className="space-y-1.5">
+        <Label optional>Photo</Label>
+        <PhotoPicker initialUrl={item?.photo_url ?? null} label="Add photo" alt="The item's photo" onChange={setPhoto} />
       </div>
 
-      {/* Name */}
       <div className="space-y-1.5">
-        <Label htmlFor="name" className="text-sm font-medium">Name *</Label>
-        <Input
-          id="name"
-          {...register("name")}
-          name="name"
-          placeholder="White linen shirt"
-          className="rounded-xl"
-        />
-        {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+        <Label htmlFor="name">Name</Label>
+        <Input id="name" {...register("name")} placeholder="White linen shirt" {...invalid("name")} />
+        {errors.name && <FieldError id="name-error">{errors.name.message}</FieldError>}
       </div>
 
-      {/* Category */}
       <div className="space-y-1.5">
-        <Label htmlFor="category" className="text-sm font-medium">Category *</Label>
-        <select
-          id="category"
-          {...register("category")}
-          name="category"
-          className="w-full h-10 rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring capitalize"
-        >
+        <Label htmlFor="category">Category</Label>
+        <Select id="category" {...register("category")} {...invalid("category")}>
           {CATEGORIES.map((cat) => (
-            <option key={cat} value={cat} className="capitalize">
-              {cat}
+            <option key={cat} value={cat}>
+              {capitalize(cat)}
             </option>
           ))}
-        </select>
-        {errors.category && <p className="text-xs text-destructive">{errors.category.message}</p>}
+        </Select>
+        {errors.category && <FieldError id="category-error">{errors.category.message}</FieldError>}
       </div>
 
-      {/* Colors */}
       <div className="space-y-1.5">
-        <Label className="text-sm font-medium">Colors *</Label>
+        <Label>Colors</Label>
         <Controller
           name="colors"
           control={control}
@@ -125,56 +110,48 @@ export function ClothingItemForm({ item }: Props) {
             </>
           )}
         />
-        {errors.colors && <p className="text-xs text-destructive">{errors.colors.message}</p>}
+        {errors.colors && <FieldError>{errors.colors.message}</FieldError>}
       </div>
 
-      {/* Brand */}
       <div className="space-y-1.5">
-        <Label htmlFor="brand" className="text-sm font-medium">Brand or store</Label>
-        <Input id="brand" {...register("brand")} name="brand" placeholder="Uniqlo" className="rounded-xl" />
+        <Label htmlFor="brand" optional>
+          Brand or store
+        </Label>
+        <Input id="brand" {...register("brand")} placeholder="Uniqlo" />
       </div>
 
-      {/* Size */}
       <div className="space-y-1.5">
-        <Label htmlFor="size" className="text-sm font-medium">Size</Label>
-        <Input id="size" {...register("size")} name="size" placeholder="M / 32 / EU 42" className="rounded-xl" />
+        <Label htmlFor="size" optional>
+          Size
+        </Label>
+        <Input id="size" {...register("size")} placeholder="M / 32 / EU 42" />
       </div>
 
-      {/* Date purchased */}
       <div className="space-y-1.5">
-        <Label htmlFor="date_purchased" className="text-sm font-medium">Date purchased</Label>
-        <Input id="date_purchased" {...register("date_purchased")} name="date_purchased" type="date" className="rounded-xl" />
+        <Label htmlFor="date_purchased" optional>
+          Date purchased
+        </Label>
+        <Input id="date_purchased" {...register("date_purchased")} type="date" />
       </div>
 
-      {/* Notes */}
       <div className="space-y-1.5">
-        <Label htmlFor="notes" className="text-sm font-medium">Notes</Label>
-        <textarea
-          id="notes"
-          {...register("notes")}
-          name="notes"
-          placeholder="Any notes about this item…"
-          rows={3}
-          className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
-        />
+        <Label htmlFor="notes" optional>
+          Notes
+        </Label>
+        <Textarea id="notes" {...register("notes")} placeholder="Fit, care, where it came from" rows={3} />
       </div>
 
-      {serverError && <p className="text-xs text-destructive">{serverError}</p>}
+      {serverError && (
+        <div role="alert">
+          <FieldError>{serverError}</FieldError>
+        </div>
+      )}
 
-      <div className="flex gap-3 pt-2">
-        <Button
-          type="button"
-          variant="outline"
-          className="flex-1 rounded-xl"
-          onClick={() => router.back()}
-        >
+      <div className="flex gap-3">
+        <Button type="button" variant="secondary" className="flex-1" onClick={() => router.back()}>
           Cancel
         </Button>
-        <Button
-          type="submit"
-          disabled={isPending}
-          className="flex-1 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
-        >
+        <Button type="submit" disabled={isPending} aria-busy={isPending} className="flex-1">
           {isPending ? "Saving…" : item ? "Save changes" : "Add item"}
         </Button>
       </div>

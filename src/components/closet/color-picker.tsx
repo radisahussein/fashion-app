@@ -1,93 +1,54 @@
 "use client"
 
 import { useState } from "react"
-import { X, Plus } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { Plus } from "lucide-react"
+import { SWATCHES } from "@/lib/colors"
+import { capitalize } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Chip } from "@/components/ui/chip"
+import { Input } from "@/components/ui/input"
 
-const PRESET_COLORS = [
-  "black", "white", "grey", "navy", "brown",
-  "beige", "red", "pink", "orange", "yellow",
-  "green", "blue", "purple", "cream", "olive",
-]
+const PRESETS = Object.keys(SWATCHES)
 
 interface Props {
   value: string[]
   onChange: (colors: string[]) => void
 }
 
+/** The named colours as swatch chips, then any custom words the item already has. */
 export function ColorPicker({ value, onChange }: Props) {
   const [custom, setCustom] = useState("")
 
   function toggle(color: string) {
-    if (value.includes(color)) {
-      onChange(value.filter((c) => c !== color))
-    } else {
-      onChange([...value, color])
-    }
+    onChange(value.includes(color) ? value.filter((c) => c !== color) : [...value, color])
   }
 
   function addCustom() {
-    const trimmed = custom.trim().toLowerCase()
-    if (trimmed && !value.includes(trimmed)) {
-      onChange([...value, trimmed])
-    }
+    const color = custom.trim().toLowerCase()
+    if (color && !value.includes(color)) onChange([...value, color])
     setCustom("")
   }
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        {PRESET_COLORS.map((color) => (
-          <button
-            key={color}
-            type="button"
-            onClick={() => toggle(color)}
-            className={`text-xs px-3 py-1 rounded-full border transition-colors capitalize ${
-              value.includes(color)
-                ? "bg-primary text-primary-foreground border-primary"
-                : "bg-card border-border text-muted-foreground hover:border-primary/50"
-            }`}
-          >
-            {color}
-          </button>
+      <div role="group" aria-label="Colors" className="flex flex-wrap gap-2">
+        {[...PRESETS, ...value.filter((c) => !PRESETS.includes(c))].map((color) => (
+          <Chip key={color} on={value.includes(color)} swatch={color} onClick={() => toggle(color)}>
+            {capitalize(color)}
+          </Chip>
         ))}
       </div>
-
-      {value.filter((c) => !PRESET_COLORS.includes(c)).length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {value
-            .filter((c) => !PRESET_COLORS.includes(c))
-            .map((color) => (
-              <span
-                key={color}
-                className="flex items-center gap-1 text-xs px-3 py-1 rounded-full bg-primary text-primary-foreground capitalize"
-              >
-                {color}
-                <button type="button" onClick={() => toggle(color)}>
-                  <X size={10} />
-                </button>
-              </span>
-            ))}
-        </div>
-      )}
-
       <div className="flex gap-2">
         <Input
           value={custom}
           onChange={(e) => setCustom(e.target.value)}
-          placeholder="Add custom color…"
-          className="rounded-xl text-sm h-9"
+          placeholder="Another color"
+          aria-label="Another color"
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addCustom())}
         />
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={addCustom}
-          className="rounded-xl h-9 px-3"
-        >
-          <Plus size={14} />
+        <Button type="button" variant="secondary" onClick={addCustom}>
+          <Plus size={16} strokeWidth={1.75} aria-hidden />
+          Add
         </Button>
       </div>
     </div>

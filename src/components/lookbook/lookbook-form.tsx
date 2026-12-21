@@ -5,8 +5,11 @@ import { useRouter } from "next/navigation"
 import { useForm, Controller, type Resolver } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Chip } from "@/components/ui/chip"
+import { Input, Textarea } from "@/components/ui/input"
+import { FieldError, Label } from "@/components/ui/label"
+import { toast } from "@/components/ui/toast"
+import { capitalize } from "@/lib/utils"
 import { ItemSelector } from "@/components/outfit-log/item-selector"
 import { RequirementViolations } from "./requirement-violations"
 import { validateLookbookRequirements } from "@/lib/lookbook/requirements"
@@ -62,127 +65,100 @@ export function LookbookForm({ closetItems, lookbook }: Props) {
         : await createLookbookAction(formData)
 
       if ("error" in result) {
-        setServerError("Please fix the errors above")
+        setServerError("Couldn't save the lookbook. Check the fields above, then try again.")
         return
       }
 
+      toast(lookbook ? "Changes saved" : "Lookbook created")
       router.push("/lookbook")
       router.refresh()
     })
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-6">
-      {/* Name */}
+    <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="space-y-1.5">
-        <Label htmlFor="name" className="text-sm font-medium">Name *</Label>
-        <Input id="name" {...register("name")} name="name" placeholder="Summer fits" className="rounded-xl" />
-        {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
-      </div>
-
-      {/* Description */}
-      <div className="space-y-1.5">
-        <Label htmlFor="description" className="text-sm font-medium">Description</Label>
-        <textarea
-          id="description"
-          {...register("description")}
-          name="description"
-          rows={2}
-          placeholder="What's this lookbook about?"
-          className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+        <Label htmlFor="name">Name</Label>
+        <Input
+          id="name"
+          {...register("name")}
+          placeholder="Summer fits"
+          {...(errors.name ? { "aria-invalid": true, "aria-describedby": "name-error" } : {})}
         />
+        {errors.name && <FieldError id="name-error">{errors.name.message}</FieldError>}
       </div>
 
-      {/* Items */}
       <div className="space-y-1.5">
-        <Label className="text-sm font-medium">Items</Label>
+        <Label htmlFor="description" optional>
+          Description
+        </Label>
+        <Textarea id="description" {...register("description")} rows={2} placeholder="What's this lookbook for?" />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label>Items</Label>
         <ItemSelector items={closetItems} selected={selectedItems} onChange={setSelectedItems} />
       </div>
 
-      {/* Requirements */}
-      <div className="space-y-3 rounded-2xl border border-border p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Requirements</p>
-
-        <div className="grid grid-cols-2 gap-3">
+      <fieldset className="space-y-4">
+        <legend className="text-heading font-semibold">Rules</legend>
+        <div className="grid grid-cols-2 items-end gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="min_accessories" className="text-xs text-muted-foreground">Min accessories</Label>
-            <Input
-              id="min_accessories"
-              {...register("min_accessories", { setValueAs: toNumber })}
-              name="min_accessories"
-              type="number"
-              min={0}
-              max={10}
-              placeholder="0"
-              className="rounded-xl h-9 text-sm"
-            />
+            <Label htmlFor="min_accessories" optional>
+              Accessories, at least
+            </Label>
+            <Input id="min_accessories" {...register("min_accessories", { setValueAs: toNumber })} type="number" min={0} max={10} placeholder="0" />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="min_colors" className="text-xs text-muted-foreground">Min colors</Label>
-            <Input
-              id="min_colors"
-              {...register("min_colors", { setValueAs: toNumber })}
-              name="min_colors"
-              type="number"
-              min={0}
-              max={20}
-              placeholder="0"
-              className="rounded-xl h-9 text-sm"
-            />
+            <Label htmlFor="min_colors" optional>
+              Colors, at least
+            </Label>
+            <Input id="min_colors" {...register("min_colors", { setValueAs: toNumber })} type="number" min={0} max={20} placeholder="0" />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs text-muted-foreground">Required categories</Label>
+          <Label optional>Required categories</Label>
           <Controller
             name="required_categories"
             control={control}
-            render={({ field }) => (
-              <>
-                {(field.value ?? []).map((c) => (
-                  <input key={c} type="hidden" name="required_categories" value={c} />
-                ))}
-                <div className="flex flex-wrap gap-2">
-                  {CATEGORIES.map((cat) => {
-                    const active = (field.value ?? []).includes(cat)
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() =>
-                          field.onChange(
-                            active
-                              ? (field.value ?? []).filter((c) => c !== cat)
-                              : [...(field.value ?? []), cat]
-                          )
-                        }
-                        className={`text-xs px-3 py-1 rounded-full border transition-colors capitalize ${
-                          active
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "bg-card border-border text-muted-foreground"
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    )
-                  })}
-                </div>
-              </>
-            )}
+            render={({ field }) => {
+              const value = field.value ?? []
+              return (
+                <>
+                  {value.map((c) => (
+                    <input key={c} type="hidden" name="required_categories" value={c} />
+                  ))}
+                  <div role="group" aria-label="Required categories" className="flex flex-wrap gap-2">
+                    {CATEGORIES.map((cat) => {
+                      const on = value.includes(cat)
+                      return (
+                        <Chip key={cat} on={on} onClick={() => field.onChange(on ? value.filter((c) => c !== cat) : [...value, cat])}>
+                          {capitalize(cat)}
+                        </Chip>
+                      )
+                    })}
+                  </div>
+                </>
+              )
+            }}
           />
         </div>
-      </div>
+      </fieldset>
 
-      {/* Live requirement violations */}
       {selectedItems.length > 0 && <RequirementViolations violations={violations} />}
 
-      {serverError && <p className="text-xs text-destructive">{serverError}</p>}
+      {serverError && (
+        <div role="alert">
+          <FieldError>{serverError}</FieldError>
+        </div>
+      )}
 
-      <div className="flex gap-3 pt-2">
-        <Button type="button" variant="outline" className="flex-1 rounded-xl" onClick={() => router.back()}>
+      <div className="flex gap-3">
+        <Button type="button" variant="secondary" className="flex-1" onClick={() => router.back()}>
           Cancel
         </Button>
-        <Button type="submit" disabled={isPending} className="flex-1 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90">
+        <Button type="submit" disabled={isPending} aria-busy={isPending} className="flex-1">
           {isPending ? "Saving…" : lookbook ? "Save changes" : "Create lookbook"}
         </Button>
       </div>

@@ -3,8 +3,9 @@
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Input, Textarea } from "@/components/ui/input"
+import { FieldError, Label } from "@/components/ui/label"
+import { toast } from "@/components/ui/toast"
 import { ItemSelector } from "@/components/outfit-log/item-selector"
 import { createLaundrySessionAction } from "@/app/actions/laundry"
 import type { ClothingItem } from "@/types"
@@ -33,45 +34,44 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
         setError(result.error ?? "Unknown error")
         return
       }
+      toast("Session started")
       router.push(`/laundry/${result.id}`)
       router.refresh()
     })
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-5 pb-6">
+    <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
       <div className="space-y-1.5">
-        <Label htmlFor="location_name" className="text-sm font-medium">Location *</Label>
+        <Label htmlFor="location_name">Location</Label>
         <Input
           id="location_name"
           name="location_name"
           placeholder="Laundromat on Main St"
-          className="rounded-xl"
           required
         />
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="start_date" className="text-sm font-medium">Drop-off date *</Label>
+          <Label htmlFor="start_date">Drop-off date</Label>
           <Input
             id="start_date"
             name="start_date"
             type="date"
             defaultValue={today}
-            className="rounded-xl"
             required
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="end_date" className="text-sm font-medium">Pickup date</Label>
-          <Input id="end_date" name="end_date" type="date" className="rounded-xl" />
+          <Label htmlFor="end_date" optional>Pickup date</Label>
+          <Input id="end_date" name="end_date" type="date" />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="price" className="text-sm font-medium">Price</Label>
+          <Label htmlFor="price" optional>Price</Label>
           <Input
             id="price"
             name="price"
@@ -79,11 +79,10 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
             min={0}
             step="0.01"
             placeholder="0.00"
-            className="rounded-xl"
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="weight_kg" className="text-sm font-medium">Weight (kg)</Label>
+          <Label htmlFor="weight_kg" optional>Weight (kg)</Label>
           <Input
             id="weight_kg"
             name="weight_kg"
@@ -91,41 +90,38 @@ export function LaundrySessionForm({ availableItems, today }: Props) {
             min={0}
             step="0.1"
             placeholder="0.0"
-            className="rounded-xl"
           />
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="notes" className="text-sm font-medium">Notes</Label>
-        <textarea
-          id="notes"
-          name="notes"
-          rows={2}
-          placeholder="Any special instructions..."
-          className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
-        />
+        <Label htmlFor="notes" optional>Notes</Label>
+        <Textarea id="notes" name="notes" rows={2} placeholder="Anything to ask for at pickup" />
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-sm font-medium">Items</Label>
+        <Label>Items</Label>
         {availableItems.length === 0 ? (
-          <p className="text-sm text-muted-foreground">All items are already in laundry.</p>
+          <p className="text-body text-ink-2">Every item is already at the laundry.</p>
         ) : (
           <ItemSelector items={availableItems} selected={selectedItems} onChange={setSelectedItems} />
         )}
       </div>
 
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && (
+        <div role="alert">
+          <FieldError>{error}</FieldError>
+        </div>
+      )}
 
-      <div className="flex gap-3 pt-2">
-        <Button type="button" variant="outline" className="flex-1 rounded-xl" onClick={() => router.back()}>
+      <div className="flex gap-3">
+        <Button type="button" variant="secondary" className="flex-1" onClick={() => router.back()}>
           Cancel
         </Button>
         <Button
           type="submit"
           disabled={isPending}
-          className="flex-1 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
+          aria-busy={isPending} className="flex-1"
         >
           {isPending ? "Creating…" : "Start session"}
         </Button>

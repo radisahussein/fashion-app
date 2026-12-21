@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation"
 import { useForm, Controller } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Input, Select, Textarea } from "@/components/ui/input"
+import { FieldError, Label } from "@/components/ui/label"
+import { toast } from "@/components/ui/toast"
+import { capitalize } from "@/lib/utils"
 import { PhotoPicker } from "@/components/ui/photo-picker"
 import { ItemSelector } from "./item-selector"
 import { RatingStars } from "./rating-stars"
@@ -58,40 +60,37 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, defaultD
       if (result.error) {
         const dateError = result.error.worn_date?.[0]
         if (dateError) setError("worn_date", { message: dateError })
-        else setServerError("Please fix the errors above")
+        else setServerError("Couldn't save the outfit. Check the fields above, then try again.")
         return
       }
 
+      toast(log ? "Changes saved" : "Outfit logged")
       router.push("/outfit-log")
       router.refresh()
     })
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-5 pb-6">
-      {/* Date */}
+    <form ref={formRef} onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="space-y-1.5">
-        <Label htmlFor="worn_date" className="text-sm font-medium">Date *</Label>
-        <Input id="worn_date" {...register("worn_date")} name="worn_date" type="date" className="rounded-xl" />
-        {errors.worn_date && <p className="text-xs text-destructive">{errors.worn_date.message}</p>}
-      </div>
-
-      {/* Photo */}
-      <div>
-        <Label className="text-sm font-medium mb-2 block">Photo</Label>
-        <PhotoPicker
-          initialUrl={log?.photo_url ?? null}
-          label="Add outfit photo"
-          alt="Outfit preview"
-          className="aspect-[4/3] max-w-[240px]"
-          onChange={setPhoto}
+        <Label htmlFor="worn_date">Date</Label>
+        <Input
+          id="worn_date"
+          {...register("worn_date")}
+          type="date"
+          {...(errors.worn_date ? { "aria-invalid": true, "aria-describedby": "worn_date-error" } : {})}
         />
+        {errors.worn_date && <FieldError id="worn_date-error">{errors.worn_date.message}</FieldError>}
       </div>
 
-      {/* Items from closet */}
+      <div className="space-y-1.5">
+        <Label optional>Photo</Label>
+        <PhotoPicker initialUrl={log?.photo_url ?? null} label="Add outfit photo" alt="The outfit's photo" onChange={setPhoto} />
+      </div>
+
       {closetItems.length > 0 && (
         <div className="space-y-1.5">
-          <Label className="text-sm font-medium">Items worn</Label>
+          <Label>Items worn</Label>
           <ItemSelector items={closetItems} selected={selectedItems} onChange={setSelectedItems} inLaundry={inLaundry} />
         </div>
       )}
@@ -100,25 +99,22 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, defaultD
         <RuleCheck ruleBooks={ruleBooks} items={closetItems.filter((i) => selectedItems.includes(i.id))} />
       )}
 
-      {/* Occasion */}
       <div className="space-y-1.5">
-        <Label htmlFor="occasion" className="text-sm font-medium">Occasion</Label>
-        <select
-          id="occasion"
-          {...register("occasion")}
-          name="occasion"
-          className="w-full h-10 rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring capitalize"
-        >
+        <Label htmlFor="occasion" optional>
+          Occasion
+        </Label>
+        <Select id="occasion" {...register("occasion")}>
           <option value="">None</option>
           {OCCASIONS.map((o) => (
-            <option key={o} value={o} className="capitalize">{o}</option>
+            <option key={o} value={o}>
+              {capitalize(o)}
+            </option>
           ))}
-        </select>
+        </Select>
       </div>
 
-      {/* Rating */}
       <div className="space-y-1.5">
-        <Label className="text-sm font-medium">Rating</Label>
+        <Label optional>Rating</Label>
         <Controller
           name="rating"
           control={control}
@@ -131,26 +127,24 @@ export function OutfitLogForm({ closetItems, inLaundry, ruleBooks, log, defaultD
         />
       </div>
 
-      {/* Notes */}
       <div className="space-y-1.5">
-        <Label htmlFor="notes" className="text-sm font-medium">Notes</Label>
-        <textarea
-          id="notes"
-          {...register("notes")}
-          name="notes"
-          placeholder="How did this outfit feel?"
-          rows={3}
-          className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none"
-        />
+        <Label htmlFor="notes" optional>
+          Notes
+        </Label>
+        <Textarea id="notes" {...register("notes")} placeholder="How did this outfit feel?" rows={3} />
       </div>
 
-      {serverError && <p className="text-xs text-destructive">{serverError}</p>}
+      {serverError && (
+        <div role="alert">
+          <FieldError>{serverError}</FieldError>
+        </div>
+      )}
 
-      <div className="flex gap-3 pt-2">
-        <Button type="button" variant="outline" className="flex-1 rounded-xl" onClick={() => router.back()}>
+      <div className="flex gap-3">
+        <Button type="button" variant="secondary" className="flex-1" onClick={() => router.back()}>
           Cancel
         </Button>
-        <Button type="submit" disabled={isPending} className="flex-1 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90">
+        <Button type="submit" disabled={isPending} aria-busy={isPending} className="flex-1">
           {isPending ? "Saving…" : log ? "Save changes" : "Log outfit"}
         </Button>
       </div>

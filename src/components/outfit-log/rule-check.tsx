@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { CheckCircle } from "lucide-react"
+import { CircleCheck } from "lucide-react"
+import { Select } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RequirementViolations } from "@/components/lookbook/requirement-violations"
 import { validateLookbookRequirements } from "@/lib/lookbook/requirements"
@@ -20,21 +21,18 @@ export function RuleCheck({ ruleBooks, items }: Props) {
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor="rule-book" className="text-sm font-medium">Check against lookbook rules</Label>
-      <select
-        id="rule-book"
-        value={bookId}
-        onChange={(e) => setBookId(e.target.value)}
-        className="w-full h-10 rounded-xl border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
-      >
+      <Label htmlFor="rule-book" optional>
+        Check against lookbook rules
+      </Label>
+      <Select id="rule-book" value={bookId} onChange={(e) => setBookId(e.target.value)}>
         <option value="">Don&apos;t check</option>
         {ruleBooks.map((b) => (
           <option key={b.id} value={b.id}>{b.name}</option>
         ))}
-      </select>
+      </Select>
       {book && violations.length === 0 && (
-        <p className="flex items-center gap-2 text-xs text-secondary">
-          <CheckCircle size={14} strokeWidth={1.5} />
+        <p className="flex items-center gap-1.5 text-label text-sage">
+          <CircleCheck size={16} strokeWidth={1.75} aria-hidden />
           Meets every rule of {book.name}
         </p>
       )}

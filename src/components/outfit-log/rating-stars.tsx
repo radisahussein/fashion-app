@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Star } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -9,31 +8,25 @@ interface Props {
   onChange: (rating: number | null) => void
 }
 
+/** Five 44px stars as a radio group; picking the current rating again clears it. */
 export function RatingStars({ value, onChange }: Props) {
-  const [hovered, setHovered] = useState<number | null>(null)
-  const display = hovered ?? value
-
   return (
-    <div className="flex gap-1">
+    <div role="radiogroup" aria-label="Rating" className="-ml-2.5 flex">
       {[1, 2, 3, 4, 5].map((star) => (
         <button
           key={star}
           type="button"
+          role="radio"
+          aria-checked={value === star}
+          aria-label={`${star} star${star === 1 ? "" : "s"}`}
           onClick={() => onChange(value === star ? null : star)}
-          onMouseEnter={() => setHovered(star)}
-          onMouseLeave={() => setHovered(null)}
-          className="p-0.5"
-          aria-label={`${star} star${star !== 1 ? "s" : ""}`}
+          className="press flex size-11 items-center justify-center rounded-md"
         >
           <Star
-            size={22}
-            strokeWidth={1.5}
-            className={cn(
-              "transition-colors",
-              display !== null && star <= display
-                ? "fill-primary text-primary"
-                : "text-border"
-            )}
+            size={24}
+            strokeWidth={1.75}
+            aria-hidden
+            className={cn("transition-colors", value !== null && star <= value ? "fill-accent text-accent" : "text-line-strong")}
           />
         </button>
       ))}
