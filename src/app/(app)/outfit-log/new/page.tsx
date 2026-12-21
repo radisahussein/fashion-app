@@ -9,7 +9,7 @@ export default async function NewOutfitLogPage() {
   return (
     <main className="mx-auto max-w-form">
       <PageHeader title="Log outfit" back={{ href: "/outfit-log", label: "Log" }} />
-      <OutfitLogForm {...options} defaultDate={localDay()} />
+      <OutfitLogForm {...options} today={localDay()} />
     </main>
   )
 }

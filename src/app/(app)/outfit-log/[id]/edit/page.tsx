@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation"
 import { getLogFormOptions, getOutfitLog } from "@/lib/db/outfit-logs"
-import { formatDay } from "@/lib/dates"
+import { formatDay, localDay } from "@/lib/dates"
 import { PageHeader } from "@/components/layout/page-header"
 import { OutfitLogForm } from "@/components/outfit-log/outfit-log-form"
 
@@ -16,7 +16,7 @@ export default async function EditOutfitLogPage({ params }: Props) {
   return (
     <main className="mx-auto max-w-form">
       <PageHeader title="Edit outfit" back={{ href: `/outfit-log/${id}`, label: formatDay(log.worn_date) }} />
-      <OutfitLogForm {...options} log={log} />
+      <OutfitLogForm {...options} log={log} today={localDay()} />
     </main>
   )
 }
