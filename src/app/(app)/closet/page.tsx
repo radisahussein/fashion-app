@@ -1,10 +1,14 @@
 import Link from "next/link"
-import { Plus } from "lucide-react"
+import { Plus, Shirt } from "lucide-react"
 import { getClothingItems } from "@/lib/db/clothing"
 import { getActiveSessionItemIds } from "@/lib/db/laundry"
 import { CATEGORIES } from "@/lib/schemas/clothing"
-import { ClothingItemCard } from "@/components/closet/clothing-item-card"
-import { cn } from "@/lib/utils"
+import { capitalize } from "@/lib/utils"
+import { GarmentTile } from "@/components/closet/garment-tile"
+import { HeaderLink, PageHeader } from "@/components/layout/page-header"
+import { buttonVariants } from "@/components/ui/button"
+import { chip } from "@/components/ui/chip"
+import { EmptyState } from "@/components/ui/empty-state"
 import type { ClothingItem } from "@/types"
 
 interface Props {
@@ -18,71 +22,66 @@ export default async function ClosetPage({ searchParams }: Props) {
   const shown = active ? items.filter((item) => item.category === active) : items
 
   return (
-    <main className="px-4 pt-6 pb-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Closet</h1>
-        <Link
-          href="/closet/new"
-          className="flex items-center gap-1.5 text-sm font-medium text-primary"
-        >
-          <Plus size={18} strokeWidth={1.5} />
-          Add item
-        </Link>
-      </div>
+    <main className="mx-auto max-w-grid">
+      <PageHeader
+        title="Closet"
+        action={
+          <HeaderLink href="/closet/new" icon={Plus}>
+            Add item
+          </HeaderLink>
+        }
+      />
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
-          <p className="text-4xl">👗</p>
-          <p className="text-base font-semibold">Your closet is empty</p>
-          <p className="text-sm text-muted-foreground max-w-[200px]">
-            Add your first clothing item to get started
-          </p>
-          <Link
-            href="/closet/new"
-            className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
-          >
-            <Plus size={16} strokeWidth={1.5} />
-            Add item
-          </Link>
-        </div>
+        <EmptyState
+          icon={Shirt}
+          title="Your closet is empty"
+          action={
+            <Link href="/closet/new" className={buttonVariants()}>
+              <Plus size={20} strokeWidth={1.75} aria-hidden />
+              Add item
+            </Link>
+          }
+        >
+          Add the clothes you own to log outfits with them.
+        </EmptyState>
       ) : (
         <>
           <CategoryFilter items={items} active={active} />
-          <div className="grid grid-cols-2 gap-3">
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(156px,1fr))] gap-x-3 gap-y-5 lg:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] lg:gap-x-4">
             {shown.map((item) => (
-              <ClothingItemCard key={item.id} item={item} isInLaundry={laundryIds.has(item.id)} />
+              <li key={item.id}>
+                <GarmentTile item={item} atLaundry={laundryIds.has(item.id)} sizes="(min-width: 1024px) 200px, 50vw" />
+              </li>
             ))}
-          </div>
+          </ul>
         </>
       )}
     </main>
   )
 }
 
+/** Sticks under the top of the screen while the grid scrolls; the paper fill hides what passes under. */
 function CategoryFilter({ items, active }: { items: ClothingItem[]; active?: string }) {
-  const chips = [
+  const options = [
     { label: "All", href: "/closet", count: items.length, on: !active },
     ...CATEGORIES.map((c) => ({
-      label: c,
+      label: capitalize(c),
       href: `/closet?category=${c}`,
       count: items.filter((item) => item.category === c).length,
       on: active === c,
     })),
-  ].filter((chip) => chip.count > 0 || chip.on)
+  ].filter((option) => option.count > 0 || option.on)
 
   return (
-    <nav aria-label="Filter by category" className="flex gap-2 overflow-x-auto pb-1 mb-4 -mx-4 px-4">
-      {chips.map((chip) => (
-        <Link
-          key={chip.label}
-          href={chip.href}
-          aria-current={chip.on ? "page" : undefined}
-          className={cn(
-            "shrink-0 text-xs px-3 py-1.5 rounded-full border capitalize transition-colors",
-            chip.on ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground"
-          )}
-        >
-          {chip.label} <span className="opacity-70">{chip.count}</span>
+    <nav
+      aria-label="Filter by category"
+      className="sticky top-0 z-10 -mx-5 mb-4 flex gap-2 overflow-x-auto bg-paper px-5 py-2 [scrollbar-width:none] lg:-mx-8 lg:px-8"
+    >
+      {options.map((option) => (
+        <Link key={option.label} href={option.href} aria-current={option.on ? "page" : undefined} className={chip({ on: option.on })}>
+          {option.label}
+          <span className="text-ink-2 tabular-nums">{option.count}</span>
         </Link>
       ))}
     </nav>

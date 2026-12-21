@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation"
-import Link from "next/link"
-import { ChevronLeft } from "lucide-react"
-import { format, parseISO } from "date-fns"
 import { getLaundrySession } from "@/lib/db/laundry"
-import { STATUS_LABEL } from "@/lib/laundry/status"
+import { formatDay } from "@/lib/dates"
+import { LaundryStatus } from "@/components/laundry/laundry-status"
 import { ReturnChecklist } from "@/components/laundry/return-checklist"
+import { PageHeader } from "@/components/layout/page-header"
+import { Section } from "@/components/layout/section"
 import { DeleteButton } from "@/components/ui/delete-button"
+import { List, ListRow } from "@/components/ui/list"
 import { deleteLaundrySessionAction } from "@/app/actions/laundry"
 
 interface Props {
@@ -16,59 +17,40 @@ export default async function LaundrySessionPage({ params }: Props) {
   const { id } = await params
   const session = await getLaundrySession(id)
   if (!session) notFound()
+  const facts = [
+    ["Dropped off", formatDay(session.start_date, "year")],
+    ["Picked up", session.end_date && formatDay(session.end_date, "year")],
+    ["Price", session.price != null && formatPrice(session.price)],
+    ["Weight", session.weight_kg != null && `${session.weight_kg} kg`],
+  ].filter((fact): fact is [string, string] => Boolean(fact[1]))
 
   return (
-    <main className="px-4 pt-6 pb-6 space-y-5">
-      <div className="flex items-center justify-between">
-        <Link href="/laundry" className="text-muted-foreground">
-          <ChevronLeft size={20} strokeWidth={1.5} />
-        </Link>
-        <DeleteButton id={id} action={deleteLaundrySessionAction} confirmText="Delete this laundry session?" label="Delete session" redirectTo="/laundry" />
-      </div>
-
-      <div>
-        <h1 className="text-xl font-semibold">{session.location_name}</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">
-          {format(parseISO(session.start_date), "MMMM d, yyyy")}
-          {session.end_date && ` – ${format(parseISO(session.end_date), "MMMM d, yyyy")}`}
-        </p>
-      </div>
-
-      {/* Status + meta */}
-      <div className="rounded-2xl border border-border divide-y divide-border">
-        <div className="flex justify-between px-4 py-3 text-sm">
-          <span className="text-muted-foreground">Status</span>
-          <span className={`font-medium ${
-            session.status === "completed" ? "text-secondary"
-            : session.status === "partial" ? "text-destructive"
-            : "text-laundry"
-          }`}>
-            {STATUS_LABEL[session.status]}
-          </span>
+    <main className="mx-auto max-w-list">
+      <PageHeader title={session.location_name} back={{ href: "/laundry", label: "Laundry" }}>
+        <div className="mt-2">
+          <LaundryStatus session={session} />
         </div>
-        {session.price != null && (
-          <div className="flex justify-between px-4 py-3 text-sm">
-            <span className="text-muted-foreground">Price</span>
-            <span className="font-medium">{formatPrice(session.price)}</span>
-          </div>
-        )}
-        {session.weight_kg != null && (
-          <div className="flex justify-between px-4 py-3 text-sm">
-            <span className="text-muted-foreground">Weight</span>
-            <span className="font-medium">{session.weight_kg} kg</span>
-          </div>
-        )}
-        {session.notes && (
-          <div className="flex justify-between px-4 py-3 text-sm">
-            <span className="text-muted-foreground">Notes</span>
-            <span className="font-medium max-w-[180px] text-right">{session.notes}</span>
-          </div>
-        )}
-      </div>
+      </PageHeader>
 
-      <div className="space-y-3">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Return checklist</p>
-        <ReturnChecklist session={session} />
+      <div className="space-y-8">
+        <List>
+          {facts.map(([label, value]) => (
+            <ListRow key={label} title={label} trailing={<span className="text-body text-ink-2 tabular-nums">{value}</span>} />
+          ))}
+        </List>
+        {session.notes && <p className="text-body whitespace-pre-line">{session.notes}</p>}
+        <Section title="Return checklist">
+          <ReturnChecklist session={session} />
+        </Section>
+        <DeleteButton
+          id={id}
+          action={deleteLaundrySessionAction}
+          label="Delete session"
+          question="Delete this session?"
+          description="The items stay in your closet."
+          done="Session deleted"
+          redirectTo="/laundry"
+        />
       </div>
     </main>
   )

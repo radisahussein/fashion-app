@@ -33,21 +33,21 @@ export function CompositePreview({ lookbookId, compositeUrl: initialUrl, hasPhot
 
   if (!hasPhotos) {
     return (
-      <div className="aspect-[4/5] rounded-2xl bg-muted flex items-center justify-center">
-        <p className="text-xs text-muted-foreground text-center px-4">Add items with photos to see a preview</p>
+      <div className="aspect-[4/5] rounded-lg bg-sunken flex items-center justify-center">
+        <p className="text-caption text-ink-2 text-center px-4">Add items with photos to see a preview</p>
       </div>
     )
   }
 
   return (
     <div className="space-y-2">
-      <div className="aspect-[4/5] rounded-2xl bg-muted overflow-hidden relative">
+      <div className="aspect-[4/5] rounded-lg bg-sunken overflow-hidden relative">
         {url ? (
           <Image src={url} alt="Lookbook composite" fill className="object-cover" sizes="(max-width: 768px) 100vw, 400px" />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center gap-3">
-            <p className="text-xs text-muted-foreground">No preview yet</p>
-            <Button size="sm" variant="outline" onClick={regenerate} disabled={loading} className="rounded-xl text-xs">
+            <p className="text-caption text-ink-2">No preview yet</p>
+            <Button size="sm" variant="secondary" onClick={regenerate} disabled={loading} className="rounded-md text-caption">
               {loading ? <Loader2 size={12} className="animate-spin mr-1" /> : null}
               Generate preview
             </Button>
@@ -55,12 +55,12 @@ export function CompositePreview({ lookbookId, compositeUrl: initialUrl, hasPhot
         )}
       </div>
       {url && (
-        <Button size="sm" variant="ghost" onClick={regenerate} disabled={loading} className="w-full rounded-xl text-xs text-muted-foreground">
+        <Button size="sm" variant="quiet" onClick={regenerate} disabled={loading} className="w-full rounded-md text-caption text-ink-2">
           {loading ? <Loader2 size={12} className="animate-spin mr-1" /> : <RefreshCw size={12} className="mr-1" />}
           Regenerate
         </Button>
       )}
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p className="text-caption text-brick">{error}</p>}
     </div>
   )
 }

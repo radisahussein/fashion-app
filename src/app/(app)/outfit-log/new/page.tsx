@@ -1,20 +1,14 @@
-import Link from "next/link"
-import { ChevronLeft } from "lucide-react"
 import { getLogFormOptions } from "@/lib/db/outfit-logs"
-import { OutfitLogForm } from "@/components/outfit-log/outfit-log-form"
 import { localDay } from "@/lib/dates"
+import { PageHeader } from "@/components/layout/page-header"
+import { OutfitLogForm } from "@/components/outfit-log/outfit-log-form"
 
 export default async function NewOutfitLogPage() {
   const options = await getLogFormOptions()
 
   return (
-    <main className="px-4 pt-6">
-      <div className="flex items-center gap-2 mb-6">
-        <Link href="/outfit-log" className="text-muted-foreground">
-          <ChevronLeft size={20} strokeWidth={1.5} />
-        </Link>
-        <h1 className="text-xl font-semibold tracking-tight">Log outfit</h1>
-      </div>
+    <main className="mx-auto max-w-form">
+      <PageHeader title="Log outfit" back={{ href: "/outfit-log", label: "Log" }} />
       <OutfitLogForm {...options} defaultDate={localDay()} />
     </main>
   )

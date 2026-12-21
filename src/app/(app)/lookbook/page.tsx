@@ -1,37 +1,46 @@
 import Link from "next/link"
-import { Plus } from "lucide-react"
+import { BookOpen, Plus } from "lucide-react"
 import { getLookbooks } from "@/lib/db/lookbooks"
 import { LookbookCard } from "@/components/lookbook/lookbook-card"
+import { HeaderLink, PageHeader } from "@/components/layout/page-header"
+import { buttonVariants } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
 
 export default async function LookbookPage() {
   const lookbooks = await getLookbooks()
 
   return (
-    <main className="px-4 pt-6 pb-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Lookbook</h1>
-        <Link href="/lookbook/new" className="flex items-center gap-1.5 text-sm font-medium text-primary">
-          <Plus size={18} strokeWidth={1.5} />
-          New
-        </Link>
-      </div>
+    <main className="mx-auto max-w-grid">
+      <PageHeader
+        title="Lookbook"
+        action={
+          <HeaderLink href="/lookbook/new" icon={Plus}>
+            New lookbook
+          </HeaderLink>
+        }
+      />
 
       {lookbooks.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
-          <p className="text-4xl">✦</p>
-          <p className="text-base font-semibold">No lookbooks yet</p>
-          <p className="text-sm text-muted-foreground max-w-[200px]">Curate your favourite outfit combinations</p>
-          <Link href="/lookbook/new" className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium">
-            <Plus size={16} strokeWidth={1.5} />
-            Create lookbook
-          </Link>
-        </div>
+        <EmptyState
+          icon={BookOpen}
+          title="No lookbooks yet"
+          action={
+            <Link href="/lookbook/new" className={buttonVariants()}>
+              <Plus size={20} strokeWidth={1.75} aria-hidden />
+              New lookbook
+            </Link>
+          }
+        >
+          Group items you like together and set rules for the outfit.
+        </EmptyState>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(156px,1fr))] gap-x-3 gap-y-5 lg:grid-cols-[repeat(auto-fill,minmax(180px,1fr))] lg:gap-x-4">
           {lookbooks.map((lb) => (
-            <LookbookCard key={lb.id} lookbook={lb} />
+            <li key={lb.id}>
+              <LookbookCard lookbook={lb} />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </main>
   )

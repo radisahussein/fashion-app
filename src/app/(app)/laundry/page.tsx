@@ -1,40 +1,45 @@
 import Link from "next/link"
-import { Plus } from "lucide-react"
+import { Plus, WashingMachine } from "lucide-react"
 import { getLaundrySessions } from "@/lib/db/laundry"
-import { LaundrySessionCard } from "@/components/laundry/laundry-session-card"
+import { LaundrySessionRow } from "@/components/laundry/laundry-session-row"
+import { HeaderLink, PageHeader } from "@/components/layout/page-header"
+import { buttonVariants } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { List } from "@/components/ui/list"
 
 export default async function LaundryPage() {
   const sessions = await getLaundrySessions()
 
   return (
-    <main className="px-4 pt-6 pb-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Laundry</h1>
-        <Link href="/laundry/new" className="flex items-center gap-1.5 text-sm font-medium text-primary">
-          <Plus size={18} strokeWidth={1.5} />
-          New
-        </Link>
-      </div>
+    <main className="mx-auto max-w-list">
+      <PageHeader
+        title="Laundry"
+        action={
+          <HeaderLink href="/laundry/new" icon={Plus}>
+            New session
+          </HeaderLink>
+        }
+      />
 
       {sessions.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-24 text-center space-y-3">
-          <p className="text-4xl">✦</p>
-          <p className="text-base font-semibold">No laundry sessions yet</p>
-          <p className="text-sm text-muted-foreground max-w-[200px]">Track which items are at the laundromat</p>
-          <Link
-            href="/laundry/new"
-            className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-primary-foreground text-sm font-medium"
-          >
-            <Plus size={16} strokeWidth={1.5} />
-            New session
-          </Link>
-        </div>
+        <EmptyState
+          icon={WashingMachine}
+          title="Nothing at the laundry"
+          action={
+            <Link href="/laundry/new" className={buttonVariants()}>
+              <Plus size={20} strokeWidth={1.75} aria-hidden />
+              New session
+            </Link>
+          }
+        >
+          Note what you drop off, then tick each item when it comes back.
+        </EmptyState>
       ) : (
-        <div className="space-y-3">
+        <List>
           {sessions.map((s) => (
-            <LaundrySessionCard key={s.id} session={s} />
+            <LaundrySessionRow key={s.id} session={s} />
           ))}
-        </div>
+        </List>
       )}
     </main>
   )

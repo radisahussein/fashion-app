@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation"
-import Link from "next/link"
-import { ChevronLeft } from "lucide-react"
 import { getLookbook } from "@/lib/db/lookbooks"
 import { getClothingItems } from "@/lib/db/clothing"
+import { PageHeader } from "@/components/layout/page-header"
 import { LookbookForm } from "@/components/lookbook/lookbook-form"
 
 interface Props {
@@ -15,13 +14,8 @@ export default async function EditLookbookPage({ params }: Props) {
   if (!lookbook) notFound()
 
   return (
-    <main className="px-4 pt-6">
-      <div className="flex items-center gap-2 mb-6">
-        <Link href={`/lookbook/${id}`} className="text-muted-foreground">
-          <ChevronLeft size={20} strokeWidth={1.5} />
-        </Link>
-        <h1 className="text-xl font-semibold tracking-tight">Edit lookbook</h1>
-      </div>
+    <main className="mx-auto max-w-form">
+      <PageHeader title="Edit lookbook" back={{ href: `/lookbook/${id}`, label: lookbook.name }} />
       <LookbookForm closetItems={closetItems} lookbook={lookbook} />
     </main>
   )

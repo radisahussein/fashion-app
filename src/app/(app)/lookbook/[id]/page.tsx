@@ -1,12 +1,15 @@
 import { notFound } from "next/navigation"
-import Link from "next/link"
-import { ChevronLeft, Pencil } from "lucide-react"
+import { Pencil } from "lucide-react"
 import { getLookbook } from "@/lib/db/lookbooks"
-import { Badge } from "@/components/ui/badge"
+import { validateLookbookRequirements } from "@/lib/lookbook/requirements"
+import { capitalize } from "@/lib/utils"
+import { GarmentRow } from "@/components/closet/garment-tile"
+import { HeaderLink, PageHeader } from "@/components/layout/page-header"
+import { Section } from "@/components/layout/section"
 import { CompositePreview } from "@/components/lookbook/composite-preview"
 import { RequirementViolations } from "@/components/lookbook/requirement-violations"
-import { validateLookbookRequirements } from "@/lib/lookbook/requirements"
 import { DeleteButton } from "@/components/ui/delete-button"
+import { List, ListRow } from "@/components/ui/list"
 import { deleteLookbookAction } from "@/app/actions/lookbooks"
 
 interface Props {
@@ -20,66 +23,62 @@ export default async function LookbookDetailPage({ params }: Props) {
 
   const items = lookbook.items ?? []
   const violations = validateLookbookRequirements(items, lookbook.requirements)
-  const hasPhotos = items.some((i) => i.photo_url)
+  const { min_accessories, min_colors, required_categories } = lookbook.requirements
+  const rules = [
+    ["At least this many accessories", min_accessories],
+    ["At least this many colors", min_colors],
+    ["Required", required_categories?.map(capitalize).join(", ")],
+  ].filter((rule): rule is [string, string | number] => rule[1] !== undefined && rule[1] !== "")
 
   return (
-    <main className="px-4 pt-6 pb-6 space-y-5">
-      <div className="flex items-center justify-between">
-        <Link href="/lookbook" className="text-muted-foreground">
-          <ChevronLeft size={20} strokeWidth={1.5} />
-        </Link>
-        <div className="flex items-center gap-3">
-          <Link href={`/lookbook/${id}/edit`} className="text-primary">
-            <Pencil size={18} strokeWidth={1.5} />
-          </Link>
-          <DeleteButton id={id} action={deleteLookbookAction} confirmText="Delete this lookbook?" label="Delete lookbook" redirectTo="/lookbook" />
+    <main className="mx-auto max-w-list">
+      <PageHeader
+        title={lookbook.name}
+        back={{ href: "/lookbook", label: "Lookbook" }}
+        action={
+          <HeaderLink href={`/lookbook/${id}/edit`} icon={Pencil}>
+            Edit
+          </HeaderLink>
+        }
+      >
+        {lookbook.description && <p className="mt-1 text-body text-ink-2">{lookbook.description}</p>}
+      </PageHeader>
+
+      <div className="grid gap-6 md:grid-cols-[5fr_7fr] md:items-start">
+        <div className="md:sticky md:top-8">
+          <CompositePreview lookbookId={id} compositeUrl={lookbook.composite_image_url} hasPhotos={items.some((i) => i.photo_url)} />
+        </div>
+        <div className="space-y-8">
+          <RequirementViolations violations={violations} />
+          {rules.length > 0 && (
+            <Section title="Rules">
+              <List>
+                {rules.map(([label, value]) => (
+                  <ListRow key={label} title={label} trailing={<span className="text-body text-ink-2 tabular-nums">{value}</span>} />
+                ))}
+              </List>
+            </Section>
+          )}
+          {items.length > 0 && (
+            <Section title="Items">
+              <List>
+                {items.map((item) => (
+                  <GarmentRow key={item.id} item={item} />
+                ))}
+              </List>
+            </Section>
+          )}
+          <DeleteButton
+            id={id}
+            action={deleteLookbookAction}
+            label="Delete lookbook"
+            question="Delete this lookbook?"
+            description="The items stay in your closet."
+            done="Lookbook deleted"
+            redirectTo="/lookbook"
+          />
         </div>
       </div>
-
-      <div>
-        <h1 className="text-xl font-semibold">{lookbook.name}</h1>
-        {lookbook.description && <p className="text-sm text-muted-foreground mt-0.5">{lookbook.description}</p>}
-      </div>
-
-      <CompositePreview lookbookId={id} compositeUrl={lookbook.composite_image_url} hasPhotos={hasPhotos} />
-
-      <RequirementViolations violations={violations} />
-
-      {items.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Items</p>
-          <div className="flex flex-wrap gap-2">
-            {items.map((item) => (
-              <Link key={item.id} href={`/closet/${item.id}`}>
-                <Badge variant="secondary" className="rounded-full text-xs capitalize">{item.name}</Badge>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {Object.keys(lookbook.requirements).length > 0 && (
-        <div className="rounded-2xl border border-border divide-y divide-border">
-          {lookbook.requirements.min_accessories !== undefined && (
-            <div className="flex justify-between px-4 py-3 text-sm">
-              <span className="text-muted-foreground">Min accessories</span>
-              <span className="font-medium">{lookbook.requirements.min_accessories}</span>
-            </div>
-          )}
-          {lookbook.requirements.min_colors !== undefined && (
-            <div className="flex justify-between px-4 py-3 text-sm">
-              <span className="text-muted-foreground">Min colors</span>
-              <span className="font-medium">{lookbook.requirements.min_colors}</span>
-            </div>
-          )}
-          {lookbook.requirements.required_categories?.length ? (
-            <div className="flex justify-between px-4 py-3 text-sm">
-              <span className="text-muted-foreground">Required</span>
-              <span className="font-medium capitalize">{lookbook.requirements.required_categories.join(", ")}</span>
-            </div>
-          ) : null}
-        </div>
-      )}
     </main>
   )
 }

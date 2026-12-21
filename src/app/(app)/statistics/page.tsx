@@ -1,132 +1,145 @@
 import Link from "next/link"
-import Image from "next/image"
-import { BarChart2 } from "lucide-react"
+import { CalendarDays, ChartColumn } from "lucide-react"
 import { getOutfitStats } from "@/lib/db/statistics"
-import { format, parseISO } from "date-fns"
+import { formatDay } from "@/lib/dates"
+import { capitalize } from "@/lib/utils"
+import { GarmentRow } from "@/components/closet/garment-tile"
+import { PageHeader } from "@/components/layout/page-header"
 import { Section } from "@/components/layout/section"
+import { OutfitFlatLay } from "@/components/outfit-log/outfit-flat-lay"
+import { buttonVariants } from "@/components/ui/button"
+import { EmptyState } from "@/components/ui/empty-state"
+import { List, ListRow } from "@/components/ui/list"
+import type { ItemStat, OutfitLog } from "@/types"
 
 export default async function StatisticsPage() {
   const stats = await getOutfitStats()
 
+  if (stats.totalLogs === 0) {
+    return (
+      <main className="mx-auto max-w-list">
+        <PageHeader title="Statistics" />
+        <EmptyState
+          icon={ChartColumn}
+          title="No outfits logged yet"
+          action={
+            <Link href="/outfit-log/new" className={buttonVariants()}>
+              <CalendarDays size={20} strokeWidth={1.75} aria-hidden />
+              Log today&apos;s outfit
+            </Link>
+          }
+        >
+          Log a few outfits to see what you wear most.
+        </EmptyState>
+      </main>
+    )
+  }
+
+  const max = stats.categoryBreakdown[0]?.count ?? 0
   return (
-    <main className="px-4 pt-6 pb-6 space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Statistics</h1>
+    <main className="mx-auto max-w-list">
+      <PageHeader title="Statistics" />
 
-      {stats.insights.length > 0 && (
-        <Section title="Insights">
-          {stats.insights.map((line) => (
-            <p key={line} className="text-sm">{line}</p>
-          ))}
-        </Section>
-      )}
+      <div className="space-y-8">
+        {stats.insights.length > 0 && (
+          <div className="space-y-2">
+            {stats.insights.map((line) => (
+              <p key={line} className="text-body">
+                {line}
+              </p>
+            ))}
+          </div>
+        )}
 
-      {/* Summary */}
-      <div className="rounded-2xl bg-card border border-border p-4 shadow-[0_2px_12px_rgba(45,38,38,0.06)]">
-        <div className="flex items-center gap-2 mb-1">
-          <BarChart2 size={16} className="text-primary" strokeWidth={1.5} />
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Overview</span>
+        <div>
+          <p className="type-number">{stats.totalLogs}</p>
+          <p className="mt-1 text-label text-ink-2">outfits logged</p>
         </div>
-        <p className="text-2xl font-semibold">{stats.totalLogs}</p>
-        <p className="text-sm text-muted-foreground">outfits logged</p>
+
+        {stats.categoryBreakdown.length > 0 && (
+          <Section title="Pieces worn by category">
+            <p className="-mt-2 text-label text-ink-2">Across every outfit you logged</p>
+            <ul className="space-y-3">
+              {stats.categoryBreakdown.map(({ category, count }) => (
+                <li key={category} className="space-y-1">
+                  <div className="flex justify-between text-label">
+                    <span>{capitalize(category)}</span>
+                    <span className="text-ink-2 tabular-nums">{count}</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-sunken">
+                    <div className="h-full rounded-full bg-ink-2" style={{ width: `${(count / max) * 100}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
+
+        {stats.mostWornItems.length > 0 && (
+          <Section title="Most worn">
+            <ItemStatList items={stats.mostWornItems} />
+          </Section>
+        )}
+
+        {stats.leastWornItems.length > 0 && (
+          <Section title="Least worn">
+            <ItemStatList items={stats.leastWornItems} />
+          </Section>
+        )}
+
+        {stats.mostWornOutfits.length > 0 && (
+          <Section title="Most worn outfits">
+            <List>
+              {stats.mostWornOutfits.map(({ log, count }) => (
+                <OutfitRow key={log.id} log={log} detail={log.items?.map((item) => item.name).join(", ")} trailing={times(count)} />
+              ))}
+            </List>
+          </Section>
+        )}
+
+        {stats.recentLogs.length > 0 && (
+          <Section title="Recent outfits">
+            <List>
+              {stats.recentLogs.map((log) => (
+                <OutfitRow key={log.id} log={log} detail={log.occasion && capitalize(log.occasion)} />
+              ))}
+            </List>
+          </Section>
+        )}
       </div>
-
-      {stats.categoryBreakdown.length > 0 && (
-        <Section title="Pieces worn by category">
-          <p className="text-xs text-muted-foreground">Across every outfit you logged</p>
-          <div className="space-y-2">
-            {stats.categoryBreakdown.map(({ category, count }) => {
-              const max = stats.categoryBreakdown[0].count
-              return (
-                <div key={category} className="space-y-1">
-                  <div className="flex justify-between text-sm">
-                    <span className="capitalize">{category}</span>
-                    <span className="text-muted-foreground">{count}</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-primary"
-                      style={{ width: `${(count / max) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </Section>
-      )}
-
-      {/* Most worn */}
-      {stats.mostWornItems.length > 0 && (
-        <Section title="Most worn">
-          <ItemStatList items={stats.mostWornItems} />
-        </Section>
-      )}
-
-      {/* Least worn */}
-      {stats.leastWornItems.length > 0 && (
-        <Section title="Least worn">
-          <ItemStatList items={stats.leastWornItems} />
-        </Section>
-      )}
-
-      {stats.mostWornOutfits.length > 0 && (
-        <Section title="Most worn outfits">
-          <div className="space-y-2">
-            {stats.mostWornOutfits.map(({ log, count }) => (
-              <Link key={log.id} href={`/outfit-log/${log.id}`} className="flex items-center gap-3">
-                <p className="flex-1 min-w-0 text-sm">{log.items?.map((item) => item.name).join(", ")}</p>
-                <span className="text-sm font-semibold text-primary shrink-0">{count}×</span>
-              </Link>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {/* Recent logs */}
-      {stats.recentLogs.length > 0 && (
-        <Section title="Recent outfits">
-          <div className="space-y-2">
-            {stats.recentLogs.map((log) => (
-              <Link key={log.id} href={`/outfit-log/${log.id}`} className="flex items-center gap-3 py-1">
-                <div className="w-10 h-12 rounded-xl bg-muted overflow-hidden relative shrink-0">
-                  {log.photo_url && <Image src={log.photo_url} alt="" fill className="object-cover" sizes="40px" />}
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{format(parseISO(log.worn_date), "EEE, MMM d")}</p>
-                  {log.occasion && <p className="text-xs text-muted-foreground capitalize">{log.occasion}</p>}
-                </div>
-              </Link>
-            ))}
-          </div>
-        </Section>
-      )}
-
-      {stats.totalLogs === 0 && (
-        <div className="flex flex-col items-center justify-center py-16 text-center space-y-2">
-          <p className="text-3xl">📊</p>
-          <p className="text-base font-semibold">No data yet</p>
-          <p className="text-sm text-muted-foreground">Log some outfits to see your stats</p>
-        </div>
-      )}
     </main>
   )
 }
 
-function ItemStatList({ items }: { items: { item: { id: string; name: string; photo_url: string | null; category: string }; count: number }[] }) {
+const WORN = ["Never", "Once"]
+const times = (count: number) => <span className="text-label text-ink-2 tabular-nums">{WORN[count] ?? `${count} times`}</span>
+
+function ItemStatList({ items }: { items: ItemStat[] }) {
   return (
-    <div className="space-y-2">
+    <List>
       {items.map(({ item, count }) => (
-        <Link key={item.id} href={`/closet/${item.id}`} className="flex items-center gap-3">
-          <div className="w-9 h-11 rounded-xl bg-muted overflow-hidden relative shrink-0">
-            {item.photo_url && <Image src={item.photo_url} alt="" fill className="object-cover" sizes="36px" />}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium truncate">{item.name}</p>
-            <p className="text-xs text-muted-foreground capitalize">{item.category}</p>
-          </div>
-          <span className="text-sm font-semibold text-primary shrink-0">{count}×</span>
-        </Link>
+        <GarmentRow key={item.id} item={item} trailing={times(count)} />
       ))}
-    </div>
+    </List>
+  )
+}
+
+function OutfitRow({ log, detail, trailing }: { log: OutfitLog; detail?: string | null; trailing?: React.ReactNode }) {
+  return (
+    <ListRow
+      href={`/outfit-log/${log.id}`}
+      leading={
+        <OutfitFlatLay
+          photo={log.photo_url}
+          items={log.items ?? []}
+          label={`Outfit of ${formatDay(log.worn_date)}`}
+          sizes="48px"
+          className="w-12 shrink-0 rounded-sm"
+        />
+      }
+      title={formatDay(log.worn_date)}
+      detail={detail}
+      trailing={trailing}
+    />
   )
 }

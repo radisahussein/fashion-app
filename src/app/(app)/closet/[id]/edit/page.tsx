@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation"
-import Link from "next/link"
-import { ChevronLeft } from "lucide-react"
 import { getClothingItem } from "@/lib/db/clothing"
+import { PageHeader } from "@/components/layout/page-header"
 import { ClothingItemForm } from "@/components/closet/clothing-item-form"
 
 interface Props {
@@ -14,13 +13,8 @@ export default async function EditClothingItemPage({ params }: Props) {
   if (!item) notFound()
 
   return (
-    <main className="px-4 pt-6">
-      <div className="flex items-center gap-2 mb-6">
-        <Link href={`/closet/${id}`} className="text-muted-foreground">
-          <ChevronLeft size={20} strokeWidth={1.5} />
-        </Link>
-        <h1 className="text-xl font-semibold tracking-tight">Edit item</h1>
-      </div>
+    <main className="mx-auto max-w-form">
+      <PageHeader title="Edit item" back={{ href: `/closet/${id}`, label: item.name }} />
       <ClothingItemForm item={item} />
     </main>
   )
