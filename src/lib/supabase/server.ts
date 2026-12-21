@@ -1,3 +1,4 @@
+import { cache } from "react"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 
@@ -25,3 +26,10 @@ export async function createClient() {
     }
   )
 }
+
+/** The signed-in person's email, looked up once per request however many components ask. */
+export const getEmail = cache(async () => {
+  const supabase = await createClient()
+  const { data } = await supabase.auth.getUser()
+  return data.user?.email ?? ""
+})
