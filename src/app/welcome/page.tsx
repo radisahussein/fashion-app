@@ -120,7 +120,7 @@ export default function WelcomePage() {
             Sign in
           </Link>
         </div>
-        <div className="mx-auto flex max-w-grid flex-wrap gap-x-6 gap-y-2 border-t border-line px-5 py-4 text-caption text-ink-2 lg:px-8">
+        <div className="mx-auto flex max-w-grid flex-wrap gap-x-6 gap-y-2 px-5 pb-6 pt-0 text-caption text-ink-2 lg:px-8">
           <p>© {new Date().getFullYear()} Radisa Rachmadi</p>
           <a href="mailto:radisahrachmadi@gmail.com" className="underline-offset-2 hover:underline">
             radisahrachmadi@gmail.com
